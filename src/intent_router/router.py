@@ -79,8 +79,24 @@ class IntentRouter:
     - Performance tracking
     """
     
-    def __init__(self, config: Optional[Dict[str, Any]] = None):
+    # Intents that move the body. With a safety gate attached, these
+    # need a gate permit before any engine executes.
+    MOVEMENT_INTENTS = frozenset({
+        "object_grasp", "object_place", "object_transfer", "object_open",
+        "object_close", "object_pour", "object_stack", "object_sort",
+        "object_clean", "object_fold", "object_cut", "navigate_to",
+        "turn_direction", "move_direction", "follow_person",
+        "navigate_to_user", "follow_to_location",
+    })
+
+    def __init__(self, config: Optional[Dict[str, Any]] = None,
+                 safety_gate=None, state_provider=None):
         self.config = config if config else {}
+        # Optional Mobility Safety Gate. Default off, so existing
+        # behaviour is unchanged. state_provider() must return
+        # (RobotState, [SensorHealth]) at decision time.
+        self.safety_gate = safety_gate
+        self.state_provider = state_provider
         self.engines = {}
         self.intent_normalization_map = {}
         self.intent_engine_map = {}
@@ -368,6 +384,44 @@ class IntentRouter:
         # Get session context
         context = self.get_session_context(session_id)
         
+        # Safety gate: movement intents need a permit before engines run.
+        if self.safety_gate is not None:
+            if normalized_intent == "emergency_stop":
+                self.safety_gate.latch_stop("emergency_stop_intent")
+            elif normalized_intent in self.MOVEMENT_INTENTS:
+                from src.safety.mobility_gate import ActionProposal
+                if self.state_provider is None:
+                    return RouterResponse(
+                        intent=intent, normalized_intent=normalized_intent,
+                        category=category, engine_responses=[],
+                        total_execution_time=time.time() - start_time,
+                        success=False,
+                        message="Safety gate attached but no state "
+                                "provider, movement refused")
+                state, sensors = self.state_provider()
+                proposal = ActionProposal(
+                    action_id=f"{session_id}-{int(start_time * 1000)}",
+                    action_type=normalized_intent,
+                    target=str(entities.get("target", "")),
+                    speed_mps=float(entities.get("speed_mps", 0.3)),
+                    force_n=float(entities.get("force_n", 10.0)),
+                    source_engine="intent_router",
+                    confidence=float(entities.get("confidence", 0.95)),
+                    risk_class=str(entities.get("risk_class", "low")),
+                    human_approved=bool(entities.get("human_approved",
+                                                     False)),
+                )
+                decision = self.safety_gate.evaluate(proposal, state,
+                                                     sensors)
+                if not decision.allowed:
+                    return RouterResponse(
+                        intent=intent, normalized_intent=normalized_intent,
+                        category=category, engine_responses=[],
+                        total_execution_time=time.time() - start_time,
+                        success=False,
+                        message=f"Safety gate {decision.decision.value}: "
+                                f"{', '.join(decision.reasons)}")
+
         # Get engines for intent
         engine_names = self.intent_engine_map.get(normalized_intent, [])
         
