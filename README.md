@@ -1,127 +1,172 @@
-# Humanoid Robot Assistant - AI Brain Architecture
+# Humanoid Robot Assistant: AI Brain Architecture
 
-**A State-of-the-Art Embodied AI System for Humanoid Robotics**
+Author: Victor Ibhafidon
 
-> **Note:** This system is designed for benign applications including search & rescue, healthcare assistance, industrial inspection, and research platforms. The architecture prioritizes safety, explainability, and human-centered design. 
+A modular AI architecture for a humanoid robot assistant: language,
+vision, memory, intent routing and task engines, with a deterministic
+Mobility Safety Gate that no movement can bypass. Designed for benign
+applications including search and rescue, healthcare assistance,
+industrial inspection and research.
 
-> **Overall Readiness:** ~25% for Complete Physical Robot | Software Architecture: 85% Complete
+## Readiness, honestly
 
-##  Current Development Status
+- **Software deployment readiness: 80%** (28 of 35 evidence-backed
+  checklist items). Ready to deploy into simulation and against mock
+  hardware, and ready for real drivers to be built behind the HAL.
+- **Overall including hardware: 70%** (28 of 40).
+- **Physical robot: not ready.** No physical robot has run this
+  software. Hardware validation is 0 of 5. Nothing here certifies
+  the system safe on a real robot.
 
-**Production Engines Built:** 21 of 500 (4.2%)
+Full scored checklist with evidence: [docs/deployment_readiness.md](docs/deployment_readiness.md).
+Operator procedure, staged bring-up and rollback: [docs/operator_guide.md](docs/operator_guide.md).
 
-**Completed Components:**
-- Multi-tier NLP Module (8 components, 20+ fallback tiers)
-- Computer Vision Module (6 components with multi-tier detection)
-- Advanced Memory System (3-tier: Working, Short-term, Long-term)
-- Intent Router Framework (84 normalizations, 42 mappings)
-- Safety Monitor Engine (Fall detection, 999 emergency calling)
-- Home Assistant Engines (10 production engines)
-- Search & Rescue Engines (5 production engines)
-- Healthcare Engines (3 production engines)
-- Industrial Inspection Engines (3 production engines)
+## Quick start (light stack, CPU only)
 
-**Active Development:**
-- Building remaining 479 engines across 4 categories
-- Hardware integration pending
-- Real-world testing and validation
-
-##  Project Overview
-
-This repository contains the complete AI "brain" for a humanoid robot assistant, integrating cutting-edge Natural Language Processing (NLP), Computer Vision, Multimodal Fusion, and Embodied AI technologies optimized for NVIDIA hardware and cloud deployment.
-
-##  Core Capabilities
-
-- **Advanced NLP**: Multi-turn dialogue, intent recognition, RAG-based reasoning, emotion detection
-- **Computer Vision**: Real-time object detection, segmentation, pose estimation, depth perception, SLAM
-- **Multimodal Fusion**: Vision-language understanding, cross-modal reasoning
-- **Embodied AI**: Spatial reasoning, manipulation planning, human-robot interaction
-- **Cloud-Edge Hybrid**: Optimized for NVIDIA Jetson (edge) and A100/H100 (cloud training)
-
-##  Architecture Principles
-
-1. **Modular Design**: Each AI component is independently deployable and scalable
-2. **Safety-First**: Multi-layer safety checks, explainability, human-in-the-loop controls
-3. **Production-Ready**: Comprehensive MLOps, monitoring, CI/CD, and governance
-4. **Research-Backed**: Built on latest academic research and industry best practices
-
-##  Technology Stack
-
-- **Edge Compute**: NVIDIA Jetson Orin AGX, TensorRT, CUDA
-- **Training**: NVIDIA A100/H100, PyTorch, DeepSpeed, Horovod
-- **NLP**: Transformer models, LangChain, RAG, quantized LLMs
-- **Vision**: YOLO, SAM, Detectron2, OpenCV, CLIP
-- **Middleware**: ROS2 Humble, DDS, gRPC, FastAPI
-- **MLOps**: MLflow, DVC, Kubeflow, Triton Inference Server
-- **Deployment**: Docker, Kubernetes, Helm, Terraform
-
-##  Research Paper
-
-This codebase accompanies our comprehensive research paper on embodied AI for humanoid robotics. See `docs/research_paper/` for the full paper with 50+ academic citations.
-
-##  Quick Start
+Every command below was run and verified on 18 December 2026.
 
 ```bash
-# Clone repository
-git clone https://github.com/Web8080/AI_Architecture_for_Humanoid_Robot_Assistants.git
-cd humaniod_robot_assitant
+git clone https://github.com/Web8080/AI_Architecture_for_Humanoid_Robot_Assistant.git
+cd AI_Architecture_for_Humanoid_Robot_Assistant
+python3 -m venv venv
+venv/bin/pip install -r requirements-light.txt
 
-# Setup environment
-./scripts/setup_environment.sh
+# Safety gate demo, no dependencies beyond the standard library
+python3 scripts/demo_mobility_safety_gate.py
 
-# Run in simulation mode
-docker-compose up simulation
+# Health check, structured JSON output, fails closed
+venv/bin/python scripts/health_check.py
 
-# Deploy to edge device
-./scripts/deploy_edge.sh
+# Light test suite, 90 tests
+venv/bin/python -m pytest tests/test_memory_context_retention.py \
+  tests/integration/test_home_assistant_integration.py \
+  tests/integration/test_nlp_comprehensive.py \
+  tests/integration/test_vision_comprehensive.py \
+  tests/safety tests/test_hal_contracts.py \
+  tests/test_nlp_intent_model.py tests/test_cv_safety_model.py -q
 ```
 
-##  Documentation
+The full research stack (PyTorch, ROS 2, TensorRT, Detectron2 and
+more) is in `requirements.txt`. It is not needed for the safety gate,
+HAL mocks, training baselines, health check or light tests. The
+Phase 3 multimodal test suite needs torch and does not run in the
+light environment.
 
-- [Project Roadmap](PROJECT_ROADMAP.md) - Development roadmap
-- [Project Summary](PROJECT_SUMMARY.md) - Executive summary  
-- [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md) - Technical design
-- [Getting Started](docs/GETTING_STARTED.md) - Setup guide
-- [Documentation Index](DOCUMENTATION_INDEX.md) - Complete documentation map
-- [Research Paper](docs/research_paper/main.tex) - Academic paper
+## Mobility Safety Gate
 
-##  Project Structure
+`src/safety/mobility_gate.py` is a deterministic supervisor between
+planning and execution. Nothing moves without its permit. It returns
+ALLOW with a short-lived single-use permit, or HOLD, STOP or HANDOVER
+to a person, with machine-readable reasons. Rules cover person in
+path, stale or degraded sensors, low perception confidence, joint,
+speed, force and workspace limits, unstable balance, critical
+battery, cascading actions, human override and e-stop latch, and
+permit expiry. Every decision is written to a hash-chained audit log.
 
-See [STRUCTURE.md](STRUCTURE.md) for detailed breakdown of all directories and modules.
+Measured 18 December 2026: 39 of 39 replay scenarios passed, 33 of 33
+unsafe actions blocked, 0 false holds, permit bypass checks 5 of 5,
+decision latency p50 about 0.013 ms on the development machine.
+That is software decision time only, not hardware stopping time.
+Details: [docs/drawerrr/README.md](docs/drawerrr/README.md).
 
-##  Team Roles
+## NLP intent model: training and evaluation
 
-- **ML Engineers**: NLP, Computer Vision, Multimodal Models
-- **Data Scientists**: Dataset curation, annotation, evaluation
-- **MLOps Engineers**: Pipeline, deployment, monitoring
-- **Robotics Engineers**: Integration with hardware, control systems
-- **Safety Engineers**: Testing, validation, governance
+Reproducible pipeline in `training/nlp_intent/`. Data is synthetic
+and labelled as such: seed phrases derived from the 84 intent aliases
+in `src/intent_router/router.py`, plus synthetic sentence templates
+with slot fills, 2,580 examples across 43 canonical intents, seed 42,
+stratified 70/15/15 split with the test set held out. Model is TF-IDF
+plus logistic regression, saved as a portable numpy artifact at
+`models/nlp/intent_classifier.npz` with a model card.
 
-##  License
+Held-out synthetic test: accuracy 1.0000, macro F1 1.0000, safety
+intents `emergency_stop`, `danger_alert` and `check_safety` each
+F1 1.0000, median inference latency 0.07 ms per example. A perfect
+score on synthetic template data measures fit to those templates,
+not real speech performance. Retraining on real labelled utterances
+is required before deployment. Full results:
+[evaluation/results/nlp_intent_metrics.md](evaluation/results/nlp_intent_metrics.md).
 
-MIT License - Copyright (c) 2025 Victor Ibhafidon, Xtainless Technologies
+```bash
+venv/bin/python -m training.nlp_intent.train
+venv/bin/python -m training.nlp_intent.predict "stop right now, emergency"
+```
 
-See [LICENSE](LICENSE) file for details.
+## Computer vision model: training and evaluation
 
-##  Contributing
+Reproducible pipeline in `training/cv_safety/`. Data is synthetic
+and labelled as such: 1,600 procedurally generated 128x128 scenes,
+400 per class (`clear_path`, `person_in_path`, `obstacle_in_path`,
+`hazard_object`), seed 42, stratified 60/20/20 split with the test
+set held out. Model is HOG plus colour histogram features with
+logistic regression, saved as a portable artifact at
+`models/vision/safety_scene_classifier.npz` with a model card.
 
-Contributions welcome! This is an active research and development project. Contact: Victor Ibhafidon
+Held-out synthetic test: accuracy 0.9531, macro F1 0.9531, mean
+inference latency 2.16 ms per image on the development machine.
+This is a baseline trained on synthetic data, not a replacement for
+YOLO or real perception. It must be retrained and validated on real
+labelled robot camera data before deployment, the real-data path is
+`training/finetune_yolov11.py`. Full results:
+[evaluation/results/cv_safety_metrics.md](evaluation/results/cv_safety_metrics.md).
 
-##  Ethics & Safety
+```bash
+venv/bin/python -m training.cv_safety.train
+```
 
-This system is designed with strict ethical guidelines and safety protocols:
-- Multi-tier fallback ensures 100% system availability
-- Content filtering for child safety
-- Fall detection and emergency response
-- Privacy-preserving on-device processing
-- Human-in-the-loop for critical decisions
+## Hardware abstraction layer
 
-**Safety documentation is under development in** `docs/governance/`
+`src/hal/interfaces.py` defines sensor, actuator and e-stop
+contracts. `src/hal/mock.py` provides simulated adapters with fault
+injection (freeze, degrade, fail, e-stop) that feed the safety gate,
+covered by contract tests in `tests/test_hal_contracts.py`. Real
+drivers implement the same contracts during staged bring-up. Mock
+adapters prove software behaviour only, nothing about a physical
+robot.
 
-##  Contact & Support
+## Deployment
 
-- **Author:** Victor Ibhafidon
-- **Organization:** Xtainless Technologies
-- **Repository:** [github.com/Web8080/AI_Architecture_for_Humanoid_Robot_Assistant](https://github.com/Web8080/AI_Architecture_for_Humanoid_Robot_Assistant)
-- **Year:** 2025
+- `requirements-light.txt`: CPU-only dependencies for the light stack.
+- `configs/deployment.example.yaml`: simulation, mock and supervised
+  modes, safety gate limits, model paths, logging.
+- `scripts/health_check.py`: per-subsystem pass or fail with
+  structured JSON logs, non-zero exit on failure.
+- `Dockerfile` and `docker-compose.yml`: light simulation image.
+  Config syntax validated, the image was not built in the assessment
+  environment, so no built-image claim is made.
+- `.github/workflows/ci.yml`: author headers, compile check, light
+  tests, demo and health check on every push.
+- Every Python file starts with a title and author header, verified
+  by `scripts/check_author_headers.py`.
 
+## What exists, and what is a stub
+
+Working and tested in the light stack: Mobility Safety Gate, HAL
+mocks, intent router (84 normalisations, 42 engine mappings), memory
+system, home assistant, NLP and vision comprehensive suites, trained
+NLP and CV baselines. Engine folders for control, learning, memory,
+navigation, perception, planning and vision under `src/engines/`
+contain stubs. Locomotion, balance control, real hardware drivers
+and real-data perception are not built yet. The longer-term research
+architecture, roadmap and engine catalogue are in
+[PROJECT_ROADMAP.md](PROJECT_ROADMAP.md) and
+[STRUCTURE.md](STRUCTURE.md), read them as plans, not as shipped
+capability.
+
+## Limitations
+
+- No hardware testing yet. Balance, joint and force limits,
+  calibration, e-stop wiring and stopping distance can only be
+  proven on a real robot, supervised, in stages.
+- Both trained models use synthetic data. Their metrics do not
+  transfer to real speech or real camera images.
+- The multimodal suite needs the heavy torch stack and is unverified
+  in the light environment.
+
+## License and contact
+
+MIT License, Copyright (c) 2025 Victor Ibhafidon, Xtainless
+Technologies. See [LICENSE](LICENSE).
+
+- Author: Victor Ibhafidon
+- Repository: [github.com/Web8080/AI_Architecture_for_Humanoid_Robot_Assistant](https://github.com/Web8080/AI_Architecture_for_Humanoid_Robot_Assistant)
