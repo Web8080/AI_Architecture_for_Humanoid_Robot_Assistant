@@ -1,0 +1,12 @@
+{
+  "artifact": "models/vision/person_window_real_classifier.npz",
+  "sha256": "fcd9a81f7a8c57c4a8fa1e3f9057464bc30ce280b670dd0ff2d6d32d33f25093",
+  "bytes": 68030,
+  "classes": [
+    "no_person",
+    "person"
+  ],
+  "decision_threshold": 0.39,
+  "trained_by": "training/cv_real/train.py",
+  "dataset_manifest": "training/cv_real/dataset_manifest.json"
+}
