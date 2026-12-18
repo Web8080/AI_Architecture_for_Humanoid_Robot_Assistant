@@ -28,7 +28,7 @@ vaderSentiment>=3.3.2  # Sentiment analysis fallback (Emotion Tier 3)
 python-statemachine>=2.1.0  # State machine for dialogue management
 
 # Speech - ASR
-openai-whisper>=20231117  # OpenAI Whisper (ASR)
+openai-whisper>=20250625  # OpenAI Whisper (ASR)
 faster-whisper>=0.10.0  # Optimized Whisper.cpp wrapper (PRIMARY ASR)
 vosk>=0.3.45  # Lightweight ASR for streaming (FALLBACK)
 
