@@ -1,7 +1,7 @@
 # Lightweight CPU image: safety gate, HAL mocks, trained baseline
 # models, health check and light tests. Not a hardware deployment
 # image. Author: Victor Ibhafidon
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 WORKDIR /app
 
