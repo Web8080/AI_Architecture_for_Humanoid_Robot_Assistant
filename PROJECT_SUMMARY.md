@@ -173,7 +173,7 @@ humaniod_robot_assitant/
   - NLP: Transformers, Whisper, TTS, spaCy
   - Vision: YOLOv8, Detectron2, OpenCV, Open3D
   - Robotics: ROS2, MoveIt2
-  - MLOps: MLflow, DVC, Kubeflow, W&B
+  - MLOps: lightweight mlops/ layer in repo, MLflow, DVC, Kubeflow, W&B planned, not present
   - Databases: MongoDB, PostgreSQL, Redis, FAISS
   - Deployment: Docker, Kubernetes
   - Testing: pytest, coverage
@@ -305,7 +305,7 @@ humaniod_robot_assitant/
 - **Multimodal**: CLIP, BLIP-2, LLaVA, PaLM-E
 - **Robotics**: ROS2 Humble, MoveIt2, Nav2
 - **Hardware**: NVIDIA Jetson Orin, A100/H100
-- **MLOps**: MLflow, DVC, Kubeflow, Triton
+- **MLOps**: lightweight mlops/ layer in repo, MLflow, DVC, Kubeflow, Triton planned, not present
 - **Deployment**: Docker, Kubernetes, Terraform
 
 ### Optimizations

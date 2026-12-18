@@ -666,7 +666,7 @@ This document provides a comprehensive, phase-by-phase roadmap for building a st
 - **Vision**: YOLOv8, SAM, MediaPipe, ORB-SLAM3
 - **Multimodal**: CLIP, BLIP-2
 - **Robotics**: ROS2, MoveIt2, Nav2
-- **MLOps**: MLflow, DVC, Kubeflow
+- **MLOps**: lightweight mlops/ layer in repo, MLflow, DVC, Kubeflow planned, not present
 - **Deployment**: Docker, Kubernetes, Triton
 - **Databases**: MongoDB, PostgreSQL, Redis, FAISS
 - **Monitoring**: Prometheus, Grafana

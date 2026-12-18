@@ -44,7 +44,7 @@ humaniod_robot_assitant/
     pipelines/                # Training & deployment pipelines
     monitoring/               # Model & system monitoring
     registry/                 # Model registry configs
-    versioning/               # DVC configs
+    versioning/               # Dataset manifests, DVC planned
     experiments/              # Experiment tracking
  deployment/                   # Deployment configurations
     docker/                   # Dockerfiles
@@ -52,7 +52,7 @@ humaniod_robot_assitant/
     terraform/                # Infrastructure as Code
     edge/                     # Edge deployment (Jetson)
     cloud/                    # Cloud deployment
-    triton/                   # Triton inference configs
+    triton/                   # Triton planned, not present
  simulation/                   # Simulation environments
     isaac_sim/                # NVIDIA Isaac Sim configs
     gazebo/                   # Gazebo configs (alternative)

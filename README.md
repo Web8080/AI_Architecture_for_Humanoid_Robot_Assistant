@@ -220,6 +220,82 @@ no authentication layer yet because no server code exists, and
 hardware items such as secure boot that need vendor support.
 
 
+## MLOps
+
+Real MLOps lives in `mlops/`, built lightweight on the standard
+library plus numpy so it runs in the light environment and CI
+with no server. MLflow and DVC were not installed: they are heavy
+for this stack, so the same concepts are implemented directly
+(experiment tracking, model registry, data versioning, drift
+monitoring, retraining pipelines) with the upgrade path below.
+
+- `mlops/experiments/`: run tracking. Every training run logs
+  params, metrics, dataset version, seed, git commit and artifact
+  SHA256 to `runs.jsonl`. Phase 1 and 2 runs are backfilled from
+  their evaluation files and marked as backfilled. Training
+  pipelines log live runs automatically.
+- `mlops/registry/`: versioned model registry with stages
+  candidate, staging, production, archived. Promotion to
+  production is gated on the documented accuracy and safety
+  thresholds, artifact checksum verification against the registry
+  and `models/MANIFEST.sha256`, and a recorded passing test
+  suite. Blocked promotions are recorded, never silent.
+- `mlops/versioning/`: dataset manifests with source, licence,
+  download script, SHA256, split sizes, seed and version tag,
+  plus a verify command. Dataset files stay out of git.
+- `mlops/monitoring/`: drift and performance monitoring with
+  population stability index and KS statistic on confidence
+  distributions, confidence drop and latency alerts. Demo on real
+  CLINC150 held-out data: in-scope test versus out-of-scope test
+  gave PSI 3.6474, major drift, KS 0.7420, mean confidence
+  0.8179 to 0.2495, alert raised as designed. Report in
+  `mlops/monitoring/reports/clinc150_drift_demo.md`.
+- `mlops/pipelines/`: one-command retraining pipeline, data
+  verification, training, evaluation, gate check, registry
+  update and report. Smoke mode runs in CI with no downloads.
+  Promotion is never automatic, a human promotes through the
+  registry CLI.
+
+Current registry state:
+
+| Model | Version | Stage | Gates | Key held-out metric |
+|---|---|---|---|---|
+| cv_safety_synthetic | 1.0.0 | staging | pass | accuracy 0.9531, synthetic |
+| nlp_intent_synthetic | 1.0.0 | staging | pass | accuracy 1.0000, synthetic |
+| cv_person_real | 1.0.0 | candidate | pass | person recall 0.8182, Open Images |
+| nlp_clinc150_real | 1.0.0 | candidate | blocked | accuracy 0.9160, OOS recall 0.4950 under 0.50 gate |
+
+No model is in production yet. The CLINC150 model cannot be
+promoted until out-of-scope recall passes on fresh held-out
+evaluation. The CV real model passes its gates but its false
+alarm rate is too high to gate movement alone, so promotion
+needs a recorded human decision.
+
+```bash
+venv/bin/python -m mlops.cli experiments list
+venv/bin/python -m mlops.cli experiments compare cv-safety-synthetic-v1 cv-person-real-v1
+venv/bin/python -m mlops.cli registry list
+venv/bin/python -m mlops.cli registry check nlp_clinc150_real
+venv/bin/python -m mlops.cli registry promote cv_person_real 1.0.0
+venv/bin/python -m mlops.cli registry rollback cv_person_real
+venv/bin/python -m mlops.cli data list
+venv/bin/python -m mlops.cli data verify
+venv/bin/python -m mlops.cli monitor check
+venv/bin/python -m mlops.cli monitor demo
+venv/bin/python -m mlops.cli pipeline smoke
+venv/bin/python -m mlops.cli pipeline nlp_clinc150_real --dry-run
+```
+
+Upgrade path: MLflow can replace the JSONL tracker and registry
+file when a tracking server is justified, DVC can replace dataset
+manifests when data volume needs a remote store, Kubeflow or
+scheduled GitHub Actions can orchestrate retraining when datasets
+are cached, and Triton can serve models when target compute is
+named. None of those are present today and none are claimed.
+The retraining workflow is manual dispatch only because full
+retraining needs dataset downloads and a human promotion
+decision.
+
 ## Hardware abstraction layer
 
 `src/hal/interfaces.py` defines sensor, actuator and e-stop
@@ -274,7 +350,7 @@ capability.
 
 ## License and contact
 
-MIT License, Copyright (c) 2025 Victor Ibhafidon, Xtainless
+MIT License, Copyright (c) 2025 Victor Ibhafidon, Bastion Shield
 Technologies. See [LICENSE](LICENSE).
 
 - Author: Victor Ibhafidon

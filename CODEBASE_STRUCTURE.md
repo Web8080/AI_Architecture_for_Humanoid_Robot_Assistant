@@ -297,7 +297,7 @@ python data_collection/collection_strategy.py
 ### Before Training
 1. Validate dataset (check image count, annotations)
 2. Create dataset YAML config
-3. Set up experiment tracking (MLflow)
+3. Experiment tracking runs in mlops/experiments, MLflow planned
 
 ### Before Deployment
 1. Evaluate on held-out test set
