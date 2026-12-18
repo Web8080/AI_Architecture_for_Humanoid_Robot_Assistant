@@ -1,4 +1,5 @@
 """
+Title: Vision Service
 Unified Vision Service - Orchestrates all Computer Vision components
 
 Integrates all CV modules with multi-tier fallback:

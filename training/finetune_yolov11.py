@@ -1,4 +1,6 @@
 """
+Title: Finetune Yolov11
+Author: Victor Ibhafidon
 YOLOv11 Fine-Tuning Pipeline for Robot-Specific Object Detection
 
 PURPOSE:

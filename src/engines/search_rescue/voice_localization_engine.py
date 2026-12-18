@@ -1,4 +1,6 @@
 """
+Title: Voice Localization Engine
+Author: Victor Ibhafidon
 Voice Localization Engine
 
 I designed this to locate victims calling for help using acoustic sensors.

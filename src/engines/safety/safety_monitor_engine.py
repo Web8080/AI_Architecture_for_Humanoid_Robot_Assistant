@@ -1,4 +1,5 @@
 """
+Title: Safety Monitor Engine
 Safety Monitor Engine - Fall Detection and Emergency Response
 
 Monitors for falls and emergencies, assesses severity, and calls emergency services.

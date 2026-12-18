@@ -1,4 +1,8 @@
-"""Tests for the Mobility Safety Gate. One test per rule, plus bypass."""
+"""
+Title: Test Mobility Gate
+Author: Victor Ibhafidon
+
+Tests for the Mobility Safety Gate. One test per rule, plus bypass."""
 
 from dataclasses import replace
 

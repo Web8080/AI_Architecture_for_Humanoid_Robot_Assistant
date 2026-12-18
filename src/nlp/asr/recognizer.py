@@ -1,4 +1,5 @@
 """
+Title: Recognizer
 ASR (Automatic Speech Recognition) with 2-Tier Fallback
 Tier 1: Whisper (OpenAI Whisper via faster-whisper)
 Tier 2: Vosk (Lightweight, streaming capable)

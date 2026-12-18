@@ -1,4 +1,8 @@
-"""Mobility Safety Gate: deterministic pre-movement safety supervisor.
+"""
+Title: Mobility Gate
+Author: Victor Ibhafidon
+
+Mobility Safety Gate: deterministic pre-movement safety supervisor.
 
 Nothing moves without a permit from this gate. The gate sits between
 planning (intent router, task planner, language model proposals) and

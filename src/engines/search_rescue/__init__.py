@@ -1,4 +1,6 @@
 """
+Title: Search Rescue Package
+Author: Victor Ibhafidon
 Search & Rescue Engines
 
 Specialized engines for disaster response and rescue operations.

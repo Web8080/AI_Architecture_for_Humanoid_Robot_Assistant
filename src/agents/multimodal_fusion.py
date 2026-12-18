@@ -1,4 +1,6 @@
 """
+Title: Multimodal Fusion
+Author: Victor Ibhafidon
 Multimodal Fusion Engine
 
 PURPOSE:

@@ -1,4 +1,5 @@
 """
+Title: Segmenter
 Segmentation with Multi-Tier Fallback Architecture
 
 Implements robust image segmentation with automatic fallback:

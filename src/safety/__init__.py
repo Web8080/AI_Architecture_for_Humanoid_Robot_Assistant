@@ -1,4 +1,8 @@
-"""Robot-side safety layer: deterministic mobility safety gate."""
+"""
+Title: Safety Package
+Author: Victor Ibhafidon
+
+Robot-side safety layer: deterministic mobility safety gate."""
 
 from src.safety.mobility_gate import (
     ActionProposal,

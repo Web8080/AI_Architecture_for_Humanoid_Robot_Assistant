@@ -1,4 +1,6 @@
 """
+Title: Structural Stability Engine
+Author: Victor Ibhafidon
 Structural Stability Assessment Engine
 
 PURPOSE:

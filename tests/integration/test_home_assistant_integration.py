@@ -1,4 +1,5 @@
 """
+Title: Test Home Assistant Integration
 Home Assistant Robot Integration Tests
 
 Comprehensive testing of the entire home assistant robot system.

@@ -1,4 +1,5 @@
 """
+Title: Home Assistant Package
 Home Assistant Engines
 
 Engines for household assistance, daily living support, and family interaction.

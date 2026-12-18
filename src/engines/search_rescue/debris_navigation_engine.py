@@ -1,4 +1,6 @@
 """
+Title: Debris Navigation Engine
+Author: Victor Ibhafidon
 Debris Navigation Engine for Search & Rescue
 
 PURPOSE:

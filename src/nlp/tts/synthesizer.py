@@ -1,4 +1,5 @@
 """
+Title: Synthesizer
 TTS (Text-to-Speech) with 3-Tier Fallback System
 Tier 1: ElevenLabs (Best quality, cloud)
 Tier 2: Coqui TTS (Good quality, local)

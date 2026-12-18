@@ -1,4 +1,5 @@
 """
+Title: Education Engine
 Education Engine - Homework Help and Learning
 
 Helps children with homework, explains concepts, provides tutoring.

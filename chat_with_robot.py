@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """
+Title: Chat With Robot
 Interactive Chat with Humanoid Robot Assistant
 Talk to the NLP system from the terminal!
 

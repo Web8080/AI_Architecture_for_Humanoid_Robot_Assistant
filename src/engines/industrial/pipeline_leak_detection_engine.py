@@ -1,4 +1,6 @@
 """
+Title: Pipeline Leak Detection Engine
+Author: Victor Ibhafidon
 Pipeline Leak Detection Engine
 
 I built this to detect pipeline leaks before they cause environmental disasters.

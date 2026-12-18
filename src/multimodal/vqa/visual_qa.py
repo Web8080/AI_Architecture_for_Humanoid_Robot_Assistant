@@ -1,4 +1,6 @@
 """
+Title: Visual Qa
+Author: Victor Ibhafidon
 Visual Question Answering (VQA) System
 
 PURPOSE:

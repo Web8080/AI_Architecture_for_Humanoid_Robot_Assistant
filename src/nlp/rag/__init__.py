@@ -1,4 +1,6 @@
 """
+Title: Rag Package
+Author: Victor Ibhafidon
 RAG (Retrieval-Augmented Generation) Module
 Provides multi-framework RAG with LangChain, LlamaIndex, and multiple vector stores
 """

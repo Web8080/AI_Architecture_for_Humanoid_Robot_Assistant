@@ -1,4 +1,6 @@
 """
+Title: Emotion Package
+Author: Victor Ibhafidon
 Emotion Detection Module
 Provides multi-tier emotion detection with automatic fallback
 """

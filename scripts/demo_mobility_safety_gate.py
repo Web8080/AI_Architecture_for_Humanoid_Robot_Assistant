@@ -1,4 +1,8 @@
-"""Demo: Mobility Safety Gate allow, hold, stop, handover, sensor failure.
+"""
+Title: Demo Mobility Safety Gate
+Author: Victor Ibhafidon
+
+Demo: Mobility Safety Gate allow, hold, stop, handover, sensor failure.
 
 Run from the repository root:
     python scripts/demo_mobility_safety_gate.py

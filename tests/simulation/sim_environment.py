@@ -1,4 +1,6 @@
 """
+Title: Sim Environment
+Author: Victor Ibhafidon
 Robot Simulation Environment for CV/NLP Testing
 
 PURPOSE:

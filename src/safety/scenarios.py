@@ -1,4 +1,8 @@
-"""Scenario replay harness for the Mobility Safety Gate.
+"""
+Title: Scenarios
+Author: Victor Ibhafidon
+
+Scenario replay harness for the Mobility Safety Gate.
 
 Synthetic traces only. Each scenario states the expected decision.
 Safe scenarios must be allowed, unsafe scenarios must not be.

@@ -1,4 +1,6 @@
 """
+Title: Test Phase3 Multimodal
+Author: Victor Ibhafidon
 Phase 3: Multimodal Fusion Integration Tests
 
 PURPOSE:

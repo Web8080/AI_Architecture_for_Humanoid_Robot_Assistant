@@ -1,4 +1,5 @@
 """
+Title: Storytelling Engine
 Storytelling Engine - Interactive Story Generation
 
 Creates and tells engaging stories for children and families.

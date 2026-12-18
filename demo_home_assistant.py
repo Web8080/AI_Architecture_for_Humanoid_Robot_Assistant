@@ -1,4 +1,5 @@
 """
+Title: Demo Home Assistant
 Home Assistant Robot - Live Demo
 
 Interactive demo showing the complete home assistant robot system in action.

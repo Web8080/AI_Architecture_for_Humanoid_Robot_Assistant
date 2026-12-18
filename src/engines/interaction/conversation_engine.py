@@ -1,4 +1,5 @@
 """
+Title: Conversation Engine
 Conversation Engine - LLM-Powered Natural Dialogue
 
 Enables natural, context-aware conversations with family members.

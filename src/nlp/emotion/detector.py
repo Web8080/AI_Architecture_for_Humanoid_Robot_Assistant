@@ -1,4 +1,5 @@
 """
+Title: Detector
 Emotion Detector with 3-Tier Fallback System
 Tier 1: Transformer-based emotion detection (j-hartmann/emotion-english-distilroberta-base)
 Tier 2: Sentiment analysis (cardiffnlp/twitter-roberta-base-sentiment)

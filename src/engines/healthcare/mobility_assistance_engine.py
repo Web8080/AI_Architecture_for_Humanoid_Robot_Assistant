@@ -1,4 +1,6 @@
 """
+Title: Mobility Assistance Engine
+Author: Victor Ibhafidon
 Mobility Assistance Engine
 
 I designed this to help patients with limited mobility walk safely and prevent falls.

@@ -1,4 +1,6 @@
 """
+Title: Equipment Health Monitoring Engine
+Author: Victor Ibhafidon
 Equipment Health Monitoring Engine
 
 I designed this for predictive maintenance of industrial machinery.

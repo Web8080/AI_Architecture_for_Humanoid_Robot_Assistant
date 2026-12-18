@@ -1,4 +1,6 @@
 """
+Title: Calendar Engine
+Author: Victor Ibhafidon
 Calendar and Schedule Management Engine
 
 PURPOSE:

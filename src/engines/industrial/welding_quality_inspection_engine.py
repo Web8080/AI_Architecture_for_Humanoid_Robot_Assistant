@@ -1,4 +1,6 @@
 """
+Title: Welding Quality Inspection Engine
+Author: Victor Ibhafidon
 Welding Quality Inspection Engine
 
 I built this for automated weld quality assessment using non-destructive testing.

@@ -1,4 +1,6 @@
 """
+Title: Scenarios
+Author: Victor Ibhafidon
 Robust Data Collection Strategy for Robot AI Training
 
 PURPOSE:

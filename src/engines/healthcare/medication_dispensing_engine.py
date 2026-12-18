@@ -1,4 +1,6 @@
 """
+Title: Medication Dispensing Engine
+Author: Victor Ibhafidon
 Medication Dispensing Engine
 
 I built this to handle safe medication dispensing in healthcare robotics.

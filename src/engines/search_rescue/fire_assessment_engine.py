@@ -1,4 +1,6 @@
 """
+Title: Fire Assessment Engine
+Author: Victor Ibhafidon
 Fire Assessment Engine
 
 I built this to assess fire conditions and determine safe entry points for rescue operations.

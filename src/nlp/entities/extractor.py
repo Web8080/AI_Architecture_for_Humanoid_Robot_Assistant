@@ -1,4 +1,5 @@
 """
+Title: Extractor
 Entity Extractor with 3-Tier Fallback System
 Tier 1: BERT-based NER (Hugging Face)
 Tier 2: Custom domain-specific NER (fine-tuned)

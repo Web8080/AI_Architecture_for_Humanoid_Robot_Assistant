@@ -1,4 +1,5 @@
 """
+Title: Recognizer
 Face Recognition with Multi-Tier Fallback Architecture
 
 Implements robust face recognition with automatic fallback:

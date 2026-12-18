@@ -1,4 +1,5 @@
 """
+Title: Manager
 Dialogue Manager with Multi-Tier Fallback
 Tier 1: Custom State Machine + Redis
 Tier 2: Rasa (fallback)

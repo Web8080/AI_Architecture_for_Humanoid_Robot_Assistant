@@ -1,4 +1,6 @@
 """
+Title: Victim Detection Engine
+Author: Victor Ibhafidon
 Victim Detection Engine for Search & Rescue Operations
 
 PURPOSE:

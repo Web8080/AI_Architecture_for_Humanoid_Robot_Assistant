@@ -1,4 +1,5 @@
 """
+Title: Grasping Engine
 Object Grasping Engine
 
 Handles all object grasping operations: pick up, grasp, hold, grab objects.

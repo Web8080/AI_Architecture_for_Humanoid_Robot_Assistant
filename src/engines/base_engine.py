@@ -1,4 +1,5 @@
 """
+Title: Base Engine
 Base Engine Class for Humanoid Robot Assistant
 
 All engines inherit from this base class, providing a standardized interface

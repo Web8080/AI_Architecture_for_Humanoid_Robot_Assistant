@@ -1,4 +1,6 @@
 """
+Title: Dialogue Package
+Author: Victor Ibhafidon
 Dialogue Management Module
 Provides state machine-based dialogue management with Redis persistence
 """

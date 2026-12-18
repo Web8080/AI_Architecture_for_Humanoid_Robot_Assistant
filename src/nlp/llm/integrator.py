@@ -1,4 +1,5 @@
 """
+Title: Integrator
 LLM Integration with 3-Tier Fallback System
 Tier 1: OpenAI GPT-4/GPT-4o-mini (Cloud)
 Tier 2: Ollama (Local LLM - Llama 3.2, Phi-3)

@@ -1,4 +1,6 @@
 """
+Title: Hazmat Detection Engine
+Author: Victor Ibhafidon
 Hazardous Materials Detection Engine
 
 PURPOSE:

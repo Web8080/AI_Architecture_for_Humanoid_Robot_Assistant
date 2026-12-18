@@ -1,4 +1,5 @@
 """
+Title: Estimator
 Depth Estimation with Multi-Tier Fallback Architecture
 
 Implements robust monocular depth estimation with automatic fallback:

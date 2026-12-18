@@ -1,4 +1,6 @@
 """
+Title: Advanced Memory Manager
+Author: Victor Ibhafidon
 Advanced Memory Management System for Humanoid Robot
 
 Multi-tier memory system that SOLVES the context retention problem:

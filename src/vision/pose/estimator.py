@@ -1,4 +1,5 @@
 """
+Title: Estimator
 Pose Estimation with Multi-Tier Fallback Architecture
 
 Implements robust human pose estimation with automatic fallback:

@@ -1,4 +1,5 @@
 """
+Title: Agents Package
 AI Agents Package
 
 Implements the complete AI Agent Architecture following the perception → reasoning → 

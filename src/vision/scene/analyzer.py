@@ -1,4 +1,5 @@
 """
+Title: Analyzer
 Scene Understanding with Multi-Tier Fallback Architecture
 
 Implements robust scene analysis with automatic fallback:

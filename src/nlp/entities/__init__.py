@@ -1,4 +1,6 @@
 """
+Title: Entities Package
+Author: Victor Ibhafidon
 Entity Extraction Module
 Provides multi-tier entity extraction with automatic fallback
 """

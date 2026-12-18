@@ -1,4 +1,5 @@
 """
+Title: Placement Engine
 Object Placement Engine
 
 Handles placing objects on surfaces, positioning, arranging.

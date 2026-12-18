@@ -1,4 +1,5 @@
 """
+Title: Metrics
 Computer Vision Module - Comprehensive Evaluation Framework
 
 Implements proper ML evaluation metrics and benchmarks following

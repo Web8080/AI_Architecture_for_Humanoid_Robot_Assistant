@@ -1,4 +1,6 @@
 """
+Title: Rehabilitation Exercise Engine
+Author: Victor Ibhafidon
 Rehabilitation Exercise Engine
 
 I built this to guide patients through physical therapy exercises with real-time feedback.

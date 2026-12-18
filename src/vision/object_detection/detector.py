@@ -1,4 +1,5 @@
 """
+Title: Detector
 Object Detector with Multi-Tier Fallback Architecture
 
 Implements robust object detection with automatic fallback:

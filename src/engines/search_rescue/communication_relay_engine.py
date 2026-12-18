@@ -1,4 +1,6 @@
 """
+Title: Communication Relay Engine
+Author: Victor Ibhafidon
 Communication Relay Engine
 
 I built this to maintain communications in disaster zones where infrastructure is damaged.

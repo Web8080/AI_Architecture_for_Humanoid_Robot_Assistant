@@ -1,4 +1,5 @@
 """
+Title: Mongodb Manager
 MongoDB Memory and Logging Manager for Humanoid Robot
 
 Comprehensive memory and logging system using MongoDB for:

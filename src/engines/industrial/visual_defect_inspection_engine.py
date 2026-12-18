@@ -1,4 +1,6 @@
 """
+Title: Visual Defect Inspection Engine
+Author: Victor Ibhafidon
 Visual Defect Inspection Engine
 
 I built this for automated quality control in manufacturing.
