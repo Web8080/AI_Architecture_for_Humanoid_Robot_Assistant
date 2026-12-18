@@ -1,0 +1,596 @@
+{
+  "task": "NLP intent classification for humanoid robot",
+  "data_kind": "synthetic",
+  "dataset_description": "Synthetic, template based dataset. Seed phrases are derived from the repo intent aliases in src/intent_router/router.py (underscores replaced by spaces), parsed from source with ast. All other examples are synthetic human sentence templates per canonical intent with slot fills for objects, rooms, names and times. Synthetic data only, not recorded speech and not labelled real user data.",
+  "seed": 42,
+  "class_count": 43,
+  "canonical_intents": [
+    "ask_capabilities",
+    "ask_identity",
+    "ask_name",
+    "caution_warning",
+    "check_safety",
+    "control_lights",
+    "control_music",
+    "control_tv",
+    "danger_alert",
+    "emergency_stop",
+    "face_recognition",
+    "farewell",
+    "follow_person",
+    "follow_to_location",
+    "greeting",
+    "move_direction",
+    "navigate_to",
+    "navigate_to_user",
+    "object_clean",
+    "object_close",
+    "object_cut",
+    "object_fetch_from_location",
+    "object_fold",
+    "object_grasp",
+    "object_open",
+    "object_place",
+    "object_pour",
+    "object_sort",
+    "object_stack",
+    "object_transfer",
+    "plan_task",
+    "recall_memory",
+    "schedule_event",
+    "set_reminder",
+    "sing_song",
+    "stop_movement",
+    "store_memory",
+    "tell_joke",
+    "tell_story",
+    "turn_direction",
+    "visual_count_objects",
+    "visual_locate_object",
+    "visual_scene_description"
+  ],
+  "alias_count_in_router": 84,
+  "engine_intent_count_in_router": 42,
+  "seed_phrase_count": 85,
+  "seed_phrase_note": "Seed phrases cover the 84 router aliases plus the canonical name of the one engine only intent with no alias, object_fetch_from_location.",
+  "ambiguous_examples_dropped": 0,
+  "total_examples": 2580,
+  "counts_per_class": {
+    "ask_capabilities": 60,
+    "ask_identity": 60,
+    "ask_name": 60,
+    "caution_warning": 60,
+    "check_safety": 60,
+    "control_lights": 60,
+    "control_music": 60,
+    "control_tv": 60,
+    "danger_alert": 60,
+    "emergency_stop": 60,
+    "face_recognition": 60,
+    "farewell": 60,
+    "follow_person": 60,
+    "follow_to_location": 60,
+    "greeting": 60,
+    "move_direction": 60,
+    "navigate_to": 60,
+    "navigate_to_user": 60,
+    "object_clean": 60,
+    "object_close": 60,
+    "object_cut": 60,
+    "object_fetch_from_location": 60,
+    "object_fold": 60,
+    "object_grasp": 60,
+    "object_open": 60,
+    "object_place": 60,
+    "object_pour": 60,
+    "object_sort": 60,
+    "object_stack": 60,
+    "object_transfer": 60,
+    "plan_task": 60,
+    "recall_memory": 60,
+    "schedule_event": 60,
+    "set_reminder": 60,
+    "sing_song": 60,
+    "stop_movement": 60,
+    "store_memory": 60,
+    "tell_joke": 60,
+    "tell_story": 60,
+    "turn_direction": 60,
+    "visual_count_objects": 60,
+    "visual_locate_object": 60,
+    "visual_scene_description": 60
+  },
+  "split": {
+    "method": "stratified, fixed seed, 70/15/15",
+    "train_size": 1806,
+    "validation_size": 387,
+    "test_size": 387,
+    "train_counts_per_class": {
+      "ask_capabilities": 42,
+      "ask_identity": 42,
+      "ask_name": 42,
+      "caution_warning": 42,
+      "check_safety": 42,
+      "control_lights": 42,
+      "control_music": 42,
+      "control_tv": 42,
+      "danger_alert": 42,
+      "emergency_stop": 42,
+      "face_recognition": 42,
+      "farewell": 42,
+      "follow_person": 42,
+      "follow_to_location": 42,
+      "greeting": 42,
+      "move_direction": 42,
+      "navigate_to": 42,
+      "navigate_to_user": 42,
+      "object_clean": 42,
+      "object_close": 42,
+      "object_cut": 42,
+      "object_fetch_from_location": 42,
+      "object_fold": 42,
+      "object_grasp": 42,
+      "object_open": 42,
+      "object_place": 42,
+      "object_pour": 42,
+      "object_sort": 42,
+      "object_stack": 42,
+      "object_transfer": 42,
+      "plan_task": 42,
+      "recall_memory": 42,
+      "schedule_event": 42,
+      "set_reminder": 42,
+      "sing_song": 42,
+      "stop_movement": 42,
+      "store_memory": 42,
+      "tell_joke": 42,
+      "tell_story": 42,
+      "turn_direction": 42,
+      "visual_count_objects": 42,
+      "visual_locate_object": 42,
+      "visual_scene_description": 42
+    },
+    "validation_counts_per_class": {
+      "ask_capabilities": 9,
+      "ask_identity": 9,
+      "ask_name": 9,
+      "caution_warning": 9,
+      "check_safety": 9,
+      "control_lights": 9,
+      "control_music": 9,
+      "control_tv": 9,
+      "danger_alert": 9,
+      "emergency_stop": 9,
+      "face_recognition": 9,
+      "farewell": 9,
+      "follow_person": 9,
+      "follow_to_location": 9,
+      "greeting": 9,
+      "move_direction": 9,
+      "navigate_to": 9,
+      "navigate_to_user": 9,
+      "object_clean": 9,
+      "object_close": 9,
+      "object_cut": 9,
+      "object_fetch_from_location": 9,
+      "object_fold": 9,
+      "object_grasp": 9,
+      "object_open": 9,
+      "object_place": 9,
+      "object_pour": 9,
+      "object_sort": 9,
+      "object_stack": 9,
+      "object_transfer": 9,
+      "plan_task": 9,
+      "recall_memory": 9,
+      "schedule_event": 9,
+      "set_reminder": 9,
+      "sing_song": 9,
+      "stop_movement": 9,
+      "store_memory": 9,
+      "tell_joke": 9,
+      "tell_story": 9,
+      "turn_direction": 9,
+      "visual_count_objects": 9,
+      "visual_locate_object": 9,
+      "visual_scene_description": 9
+    },
+    "test_counts_per_class": {
+      "ask_capabilities": 9,
+      "ask_identity": 9,
+      "ask_name": 9,
+      "caution_warning": 9,
+      "check_safety": 9,
+      "control_lights": 9,
+      "control_music": 9,
+      "control_tv": 9,
+      "danger_alert": 9,
+      "emergency_stop": 9,
+      "face_recognition": 9,
+      "farewell": 9,
+      "follow_person": 9,
+      "follow_to_location": 9,
+      "greeting": 9,
+      "move_direction": 9,
+      "navigate_to": 9,
+      "navigate_to_user": 9,
+      "object_clean": 9,
+      "object_close": 9,
+      "object_cut": 9,
+      "object_fetch_from_location": 9,
+      "object_fold": 9,
+      "object_grasp": 9,
+      "object_open": 9,
+      "object_place": 9,
+      "object_pour": 9,
+      "object_sort": 9,
+      "object_stack": 9,
+      "object_transfer": 9,
+      "plan_task": 9,
+      "recall_memory": 9,
+      "schedule_event": 9,
+      "set_reminder": 9,
+      "sing_song": 9,
+      "stop_movement": 9,
+      "store_memory": 9,
+      "tell_joke": 9,
+      "tell_story": 9,
+      "turn_direction": 9,
+      "visual_count_objects": 9,
+      "visual_locate_object": 9,
+      "visual_scene_description": 9
+    },
+    "test_use": "Held out. Never used in training or model selection. Used once for the final evaluation reported here.",
+    "final_training_size": 2193,
+    "final_training_note": "After validation based selection of C, the final model was refit on train plus validation."
+  },
+  "model": {
+    "type": "TF-IDF word ngrams 1 to 2 plus LogisticRegression",
+    "library": "scikit-learn",
+    "selected_C": 5.0,
+    "candidate_C_values": [
+      0.5,
+      1.0,
+      5.0,
+      10.0
+    ],
+    "validation_results": [
+      {
+        "C": 0.5,
+        "validation_accuracy": 0.9819121447028424,
+        "validation_macro_f1": 0.981140350877193
+      },
+      {
+        "C": 1.0,
+        "validation_accuracy": 0.9844961240310077,
+        "validation_macro_f1": 0.9840575275397797
+      },
+      {
+        "C": 5.0,
+        "validation_accuracy": 0.9948320413436692,
+        "validation_macro_f1": 0.9947674418604651
+      },
+      {
+        "C": 10.0,
+        "validation_accuracy": 0.9948320413436692,
+        "validation_macro_f1": 0.9947674418604651
+      }
+    ],
+    "vocabulary_size": 2506,
+    "artifact": "models/nlp/intent_classifier.npz",
+    "artifact_contents": "vocabulary, idf, coefficients, intercept, class labels, ngram_max. Prediction needs only numpy. No pickle."
+  },
+  "test_metrics": {
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "weighted_f1": 1.0,
+    "per_class": {
+      "ask_capabilities": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "ask_identity": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "ask_name": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "caution_warning": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "check_safety": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "control_lights": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "control_music": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "control_tv": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "danger_alert": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "emergency_stop": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "face_recognition": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "farewell": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "follow_person": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "follow_to_location": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "greeting": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "move_direction": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "navigate_to": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "navigate_to_user": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "object_clean": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "object_close": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "object_cut": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "object_fetch_from_location": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "object_fold": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "object_grasp": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "object_open": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "object_place": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "object_pour": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "object_sort": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "object_stack": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "object_transfer": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "plan_task": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "recall_memory": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "schedule_event": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "set_reminder": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "sing_song": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "stop_movement": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "store_memory": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "tell_joke": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "tell_story": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "turn_direction": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "visual_count_objects": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "visual_locate_object": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "visual_scene_description": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      }
+    },
+    "safety_intents": {
+      "emergency_stop": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "danger_alert": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "check_safety": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      },
+      "caution_warning": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 9
+      }
+    },
+    "top_confused_pairs": [],
+    "total_errors": 0
+  },
+  "inference_latency": {
+    "mean_ms_per_example": 0.0720048191154865,
+    "median_ms_per_example": 0.07011499974396429,
+    "p95_ms_per_example": 0.08492799997839029,
+    "min_ms_per_example": 0.06033099998603575,
+    "max_ms_per_example": 0.15412199991260422,
+    "measurements": 1161,
+    "repeats_over_test_set": 3,
+    "measured_on": "Linux-7.0.0-57-generic-x86_64-with-glibc2.39",
+    "python_version": "3.12.3"
+  },
+  "reproduce_command": "../venv/bin/python -m training.nlp_intent.train",
+  "reproduce_note": "Run from the repo root.",
+  "limitations": [
+    "Training data is synthetic and template based, so test scores measure fit to these synthetic templates, not performance on real speech.",
+    "Synthetic templates will not match the real speech distribution, vocabulary, noise, accents or phrasing of real users.",
+    "Train, validation and test examples come from the same synthetic templates, so near duplicate phrasing across splits can inflate the reported scores.",
+    "Retrain and re-evaluate on real labelled utterances before any deployment, especially for safety intents.",
+    "Safety intents must not rely on this classifier alone. Keep deterministic safety checks and the mobility safety gate in place."
+  ]
+}
