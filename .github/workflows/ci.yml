@@ -1,0 +1,39 @@
+# CI: light test suite, author headers, training smoke checks.
+# Author: Victor Ibhafidon
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  light-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install light dependencies
+        run: pip install -r requirements-light.txt
+      - name: Author headers on every Python file
+        run: python scripts/check_author_headers.py
+      - name: Compile all Python files
+        run: python -m compileall -q src training scripts tests
+      - name: Light test suite
+        run: >
+          python -m pytest
+          tests/test_memory_context_retention.py
+          tests/integration/test_home_assistant_integration.py
+          tests/integration/test_nlp_comprehensive.py
+          tests/integration/test_vision_comprehensive.py
+          tests/safety
+          tests/test_hal_contracts.py
+          tests/test_nlp_intent_model.py
+          tests/test_cv_safety_model.py
+          -q
+      - name: Safety gate demo
+        run: python scripts/demo_mobility_safety_gate.py
+      - name: Health check
+        run: python scripts/health_check.py

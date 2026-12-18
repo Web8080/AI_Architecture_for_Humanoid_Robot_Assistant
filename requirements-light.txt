@@ -1,0 +1,9 @@
+# Lightweight CPU-only dependencies: safety gate, HAL mocks, NLP and CV
+# training pipelines, health check and the light test suite.
+# The full research stack (PyTorch, ROS 2, TensorRT, Detectron2) stays
+# in requirements.txt and is not needed for these.
+numpy>=1.26
+opencv-python-headless>=4.8
+scikit-learn>=1.3
+pytest>=7.4
+pymongo>=4.0

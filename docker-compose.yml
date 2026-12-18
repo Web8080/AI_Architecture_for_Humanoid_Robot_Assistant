@@ -1,0 +1,12 @@
+# Lightweight simulation stack. Author: Victor Ibhafidon
+# Runs the health check and safety gate demo against mock hardware.
+# This is not a hardware deployment configuration.
+services:
+  robot-software:
+    build: .
+    container_name: humanoid-robot-software
+    command: ["python", "scripts/health_check.py"]
+    environment:
+      - LOG_LEVEL=INFO
+      - ROBOT_MODE=simulation
+    restart: "no"

@@ -1,0 +1,35 @@
+# Example deployment configuration. Copy to deployment.yaml and edit.
+# Author: Victor Ibhafidon
+#
+# mode: simulation | mock_hardware | supervised_hardware
+# Start in simulation. Move to supervised_hardware only after the
+# staged bring-up checklist in docs/operator_guide.md is complete.
+
+mode: simulation
+
+safety_gate:
+  max_speed_mps: 0.8
+  max_force_n: 60.0
+  permit_ttl_s: 10.0
+  require_human_approval_risk_classes:
+    - high
+
+hal:
+  adapter: mock
+  sensors:
+    - camera
+    - depth
+    - imu
+  estop: mock
+
+models:
+  nlp_intent: models/nlp/intent_classifier.npz
+  cv_safety_scene: models/vision/safety_scene_classifier.npz
+
+logging:
+  format: json
+  level: INFO
+
+health_check:
+  command: python scripts/health_check.py
+  required_before_start: true
