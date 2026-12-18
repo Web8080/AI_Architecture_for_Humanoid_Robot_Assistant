@@ -116,7 +116,7 @@ psycopg2-binary>=2.9.9  # PostgreSQL
 boto3>=1.29.0  # AWS SDK
 google-cloud-storage>=2.10.0  # GCP
 azure-storage-blob>=12.19.0  # Azure
-kubernetes>=28.1.0
+kubernetes>=37.0.3
 docker>=6.1.0
 
 # Monitoring & Logging
