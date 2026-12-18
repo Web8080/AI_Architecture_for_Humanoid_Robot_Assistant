@@ -1,0 +1,23 @@
+{
+  "dataset": "CLINC150 (data_full.json)",
+  "data_kind": "real crowdsourced labelled utterances",
+  "source_repo": "https://github.com/clinc/oos-eval",
+  "source_commit": "828f8093932c8fe6ca7936c3d2e52903b1c523de",
+  "download_url": "https://raw.githubusercontent.com/clinc/oos-eval/828f8093932c8fe6ca7936c3d2e52903b1c523de/data/data_full.json",
+  "licence": "Creative Commons Attribution 3.0 (CC BY 3.0)",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0/",
+  "attribution": "Larson, Stefan et al. (2019). An Evaluation Dataset for Intent Classification and Out-of-Scope Prediction. EMNLP-IJCNLP 2019. Dataset by Clinc, CC BY 3.0.",
+  "file": "data_full.json",
+  "local_path": "data/raw/nlp_real/data_full.json",
+  "local_path_note": "Downloaded locally, gitignored via data/raw/. Do not commit the dataset file.",
+  "bytes": 2495390,
+  "sha256": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+  "official_splits": {
+    "train": "15000 in-scope, 150 intents",
+    "val": "3000 in-scope, 150 intents",
+    "test": "4500 in-scope, 150 intents, held out",
+    "oos_train": "100 out-of-scope",
+    "oos_val": "100 out-of-scope",
+    "oos_test": "1000 out-of-scope, held out"
+  }
+}
