@@ -40,7 +40,7 @@ class WitAIUploader:
         payload = {"name": intent_name}
         
         try:
-            response = requests.post(self.intent_url, headers=self.headers, json=payload)
+            response = requests.post(self.intent_url, headers=self.headers, json=payload, timeout=30)
             
             if response.status_code == 200:
                 logger.info(f"✅ Created intent: {intent_name}")
@@ -67,7 +67,7 @@ class WitAIUploader:
             payload["entities"] = entities
         
         try:
-            response = requests.post(self.utterance_url, headers=self.headers, json=payload)
+            response = requests.post(self.utterance_url, headers=self.headers, json=payload, timeout=30)
             
             if response.status_code == 200:
                 logger.debug(f"✅ Uploaded utterance: {utterance[:50]}...")

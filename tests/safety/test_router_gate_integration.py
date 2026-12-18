@@ -67,8 +67,17 @@ def test_gate_without_state_provider_refuses_movement():
     assert not response.success and engine.calls == 0
 
 
-def test_router_without_gate_unchanged():
+def test_router_without_gate_refuses_movement():
+    # Fail closed: no gate means no movement, phase 2 hardening.
     router = IntentRouter()
+    engine = FakeMovementEngine()
+    router.register_engine("MovementEngine", engine)
+    response = router.route_intent("move_forward", {})
+    assert not response.success and engine.calls == 0
+
+
+def test_router_simulation_override_is_explicit():
+    router = IntentRouter(allow_ungated_movement=True)
     engine = FakeMovementEngine()
     router.register_engine("MovementEngine", engine)
     response = router.route_intent("move_forward", {})

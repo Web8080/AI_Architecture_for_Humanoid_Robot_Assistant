@@ -89,7 +89,7 @@ class NewsEngine(BaseEngine):
         self.name = "NewsEngine"
         
         # API configuration
-        self.api_key = config.get('api_key') if config else os.getenv("NEWS_API_KEY", "6513b1d989e44d3c853ff6e1e9eba7e3")
+        self.api_key = config.get('api_key') if config else os.getenv("NEWS_API_KEY", "")
         self.base_url = "https://newsapi.org/v2"
         
         # Default settings

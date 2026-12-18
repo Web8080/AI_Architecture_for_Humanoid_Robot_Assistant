@@ -333,7 +333,7 @@ class MultimodalFusion:
         weights_path = self.config.get('fusion_weights_path')
         if weights_path and Path(weights_path).exists():
             try:
-                checkpoint = torch.load(weights_path, map_location=self.device)
+                checkpoint = torch.load(weights_path, map_location=self.device, weights_only=True)
                 self.fusion_network.load_state_dict(checkpoint['model_state_dict'])
                 logger.info(f"Loaded pre-trained fusion weights from {weights_path}")
             except Exception as e:

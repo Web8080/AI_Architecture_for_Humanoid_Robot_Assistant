@@ -37,7 +37,7 @@ python3 scripts/demo_mobility_safety_gate.py
 # Health check, structured JSON output, fails closed
 venv/bin/python scripts/health_check.py
 
-# Light test suite, 90 tests
+# Light test suite, see CI for current count
 venv/bin/python -m pytest tests/test_memory_context_retention.py \
   tests/integration/test_home_assistant_integration.py \
   tests/integration/test_nlp_comprehensive.py \
@@ -114,6 +114,112 @@ labelled robot camera data before deployment, the real-data path is
 venv/bin/python -m training.cv_safety.train
 ```
 
+## Real-data models: training and evaluation (phase 2)
+
+Trained on real data, held-out test sets, thresholds set before
+test evaluation. Synthetic results above stay separate. Dataset
+sources, licences and the Kaggle/Roboflow route:
+[docs/real_data.md](docs/real_data.md). No Kaggle or Roboflow
+credentials were available, so account-free real datasets were
+used and the key-based route is documented ready to run.
+
+### CV person-window classifier, real images
+
+Open Images validation subset, seed 42, 440 images, one 64x128
+person or no-person window per image, stratified 60/20/20 split,
+held-out test 88 windows. Annotations CC BY 4.0, images CC BY 2.0
+per official metadata with per-image attribution in the manifest.
+HOG plus colour features, logistic regression, artifact
+`models/vision/person_window_real_classifier.npz`.
+
+Held-out test at the validation-chosen threshold 0.39: accuracy
+0.7273, balanced accuracy 0.7273, macro F1 0.7250, person recall
+0.8182, person false negative rate 0.1818, false alarm rate
+0.3636, ROC AUC 0.7996, calibration ECE 0.0846, latency 1.661 ms
+per window (602 FPS). All five acceptance thresholds passed.
+False alarm rate is too high for this output to gate movement on
+its own. Full results:
+[evaluation/results/cv_real_metrics.md](evaluation/results/cv_real_metrics.md).
+
+```bash
+venv/bin/python -m training.cv_real.download_dataset
+venv/bin/python -m training.cv_real.train
+```
+
+### NLP intent classifier, real utterances
+
+CLINC150, CC BY 3.0, official splits: 15,000 train, 3,000
+validation, 4,500 test, 150 intents, plus 1,000 out-of-scope test
+utterances. TF-IDF plus logistic regression, artifact
+`models/nlp/clinc150_intent_classifier.npz`, confidence threshold
+0.16 chosen on validation only for out-of-scope rejection.
+
+Held-out test: accuracy 0.9160, macro F1 0.9155, weighted F1
+0.9155, calibration ECE 0.0909, median latency 0.0400 ms.
+Out-of-scope recall 0.4950 against a 0.50 threshold: that gate
+failed by 5 examples, is reported as failed, and was not retuned
+on test. Out-of-scope AUROC 0.9321. CLINC150 has no safety
+intents, emergency stop and danger handling stay on deterministic
+rules and the safety gate, never on this model. Full results:
+[evaluation/results/nlp_real_metrics.md](evaluation/results/nlp_real_metrics.md).
+
+```bash
+venv/bin/python -m training.nlp_real.download
+venv/bin/python -m training.nlp_real.train
+```
+
+## Regulation and standards metrics
+
+Measured accuracy and safety metrics mapped to ISO 10218,
+ISO/TS 15066, IEC 61508, IEC 62443 and EU AI Act Article 15
+themes, with internal thresholds and pass or fail status, in
+[docs/regulation_metrics.md](docs/regulation_metrics.md). This is
+evidence toward compliance, not certification and not a SIL or
+conformity claim.
+
+## Security
+
+Research basis and full audit: [docs/security_research.md](docs/security_research.md)
+and [docs/security_audit.md](docs/security_audit.md), mapped to
+ROS 2 SROS2, IEC 62443, NIST, OWASP IoT and LLM guidance, ENISA
+and EU AI Act cybersecurity themes. Reporting route in
+[SECURITY.md](SECURITY.md).
+
+Found and closed in phase 2:
+
+- Two hardcoded third-party API keys removed from code. They were
+  in git history, so both must be rotated at the providers.
+  Secrets now come only from the environment, .env.example ships
+  empty values, and a CI secret scan blocks regression.
+- Safety gate is mandatory: movement intents fail closed without
+  a gate and state provider. Simulation override is explicit and
+  logged. Language output cannot assert human approval, risk
+  class or confidence, risk comes from a policy table, approval
+  only from a trusted caller, and permits are consumed
+  immediately before execution so they cannot be replayed.
+- Spoofed state fails closed: NaN or non-finite sensor, battery,
+  distance and joint values are refused, duplicate sensor reports
+  are rejected, malformed intents are refused, route rate
+  limiting applies per session.
+- Model artifacts are SHA256 manifest verified in the health
+  check and CI, loading uses allow_pickle=False, torch.load uses
+  weights_only=True, no eval, exec, pickle, shell=True or unsafe
+  yaml anywhere, verified by scan.
+- Docker compose: localhost-only ports, no privileged container,
+  capability drop, required secrets with no defaults, pinned
+  monitoring images. Weather APIs moved to HTTPS, request
+  timeouts added, os.system replaced with subprocess list form.
+- Supply chain: light requirements pinned exactly, pip-audit and
+  SBOM generation in CI, Dependabot configured, unpinned git
+  dependencies removed, CI runs with read-only permissions.
+- Audit log supports optional HMAC chaining via AUDIT_HMAC_KEY
+  from the environment.
+
+Accepted remaining risks are listed in the audit doc, including
+no authentication layer yet because no server code exists, and
+hardware items such as secure boot that need vendor support.
+
+
 ## Hardware abstraction layer
 
 `src/hal/interfaces.py` defines sensor, actuator and e-stop
@@ -134,8 +240,9 @@ robot.
 - `Dockerfile` and `docker-compose.yml`: light simulation image.
   Config syntax validated, the image was not built in the assessment
   environment, so no built-image claim is made.
-- `.github/workflows/ci.yml`: author headers, compile check, light
-  tests, demo and health check on every push.
+- `.github/workflows/ci.yml`: security scan, dependency audit,
+  SBOM, author headers, compile check, light tests, demo and
+  health check on every push, read-only permissions.
 - Every Python file starts with a title and author header, verified
   by `scripts/check_author_headers.py`.
 
@@ -147,7 +254,7 @@ system, home assistant, NLP and vision comprehensive suites, trained
 NLP and CV baselines. Engine folders for control, learning, memory,
 navigation, perception, planning and vision under `src/engines/`
 contain stubs. Locomotion, balance control, real hardware drivers
-and real-data perception are not built yet. The longer-term research
+and locomotion-grade perception is not built yet. The longer-term research
 architecture, roadmap and engine catalogue are in
 [PROJECT_ROADMAP.md](PROJECT_ROADMAP.md) and
 [STRUCTURE.md](STRUCTURE.md), read them as plans, not as shipped
@@ -158,8 +265,10 @@ capability.
 - No hardware testing yet. Balance, joint and force limits,
   calibration, e-stop wiring and stopping distance can only be
   proven on a real robot, supervised, in stages.
-- Both trained models use synthetic data. Their metrics do not
-  transfer to real speech or real camera images.
+- Synthetic model metrics do not transfer to real speech or real
+  camera images. Real-data models are baselines: CV test is 88
+  windows, NLP out-of-scope recall missed its threshold, and both
+  need larger, robot-viewpoint, fresh held-out evaluation.
 - The multimodal suite needs the heavy torch stack and is unverified
   in the light environment.
 

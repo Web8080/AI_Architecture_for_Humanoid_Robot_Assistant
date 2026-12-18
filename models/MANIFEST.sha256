@@ -1,0 +1,6 @@
+# Model artifact checksums. Regenerate after retraining, same commit.
+# Author: Victor Ibhafidon
+4f154910bc842b5f3f08c70afc8f5f6f99ca70fe176e5e8b1abcd1b0de209f34  models/nlp/clinc150_intent_classifier.npz
+79fe8f8de5ffd3208c7798164f8b2c267256457138d65fad9abcbfb20dcb7dde  models/nlp/intent_classifier.npz
+fcd9a81f7a8c57c4a8fa1e3f9057464bc30ce280b670dd0ff2d6d32d33f25093  models/vision/person_window_real_classifier.npz
+55891815c17403f1d592f5afc8e21b60b8c0bd196db836a148ca46f037ec0207  models/vision/safety_scene_classifier.npz

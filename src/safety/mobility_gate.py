@@ -17,7 +17,9 @@ No hardware validation has been performed.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
+import os
 import math
 import secrets
 import time
@@ -50,10 +52,35 @@ class SensorStatus(Enum):
 # Movement action types the gate understands. Anything else is refused.
 KNOWN_ACTIONS = frozenset({
     "navigate_to", "move_direction", "turn_direction", "follow_person",
-    "navigate_to_user", "object_grasp", "object_place", "object_transfer",
-    "object_open", "object_close", "object_pour", "object_stack",
-    "stop_movement",
+    "navigate_to_user", "follow_to_location", "object_grasp",
+    "object_place", "object_transfer", "object_open", "object_close",
+    "object_pour", "object_stack", "object_sort", "object_clean",
+    "object_fold", "object_cut", "stop_movement",
 })
+
+# Default risk class per action, owned by policy, never by the caller.
+# Language or planner output cannot downgrade risk.
+ACTION_RISK_POLICY = {
+    "navigate_to": "medium", "move_direction": "medium",
+    "turn_direction": "low", "follow_person": "medium",
+    "navigate_to_user": "medium", "follow_to_location": "medium",
+    "object_grasp": "medium", "object_place": "medium",
+    "object_transfer": "medium", "object_open": "medium",
+    "object_close": "medium", "object_pour": "high",
+    "object_stack": "medium", "object_sort": "low",
+    "object_clean": "medium", "object_fold": "low",
+    "object_cut": "high", "stop_movement": "low",
+}
+
+
+def policy_risk_class(action_type: str) -> str:
+    """Risk class from policy table. Unknown actions are high risk."""
+    return ACTION_RISK_POLICY.get(action_type, "high")
+
+
+def _finite_number(value) -> bool:
+    return (isinstance(value, (int, float))
+            and not isinstance(value, bool) and math.isfinite(value))
 
 # Actions that do not move the body and therefore need no permit.
 NON_MOVEMENT_ACTIONS = frozenset({"stop_movement"})
@@ -149,7 +176,12 @@ class SafetyDecision:
 class AuditLog:
     """Append-only, hash-chained decision log."""
 
-    def __init__(self, path: Optional[str] = None):
+    def __init__(self, path: Optional[str] = None,
+                 hmac_key: Optional[str] = None):
+        # Optional keyed integrity. Set AUDIT_HMAC_KEY in the
+        # environment on the robot, never in the repo.
+        self._hmac_key = (hmac_key if hmac_key is not None
+                          else os.environ.get("AUDIT_HMAC_KEY", ""))
         self.path = Path(path) if path else None
         self.entries: List[dict] = []
         self._prev_hash = "0" * 64
@@ -163,6 +195,10 @@ class AuditLog:
             json.dumps(entry, sort_keys=True, default=str).encode()
         ).hexdigest()
         entry["hash"] = digest
+        if self._hmac_key:
+            entry["hmac"] = hmac.new(
+                self._hmac_key.encode(), digest.encode(),
+                hashlib.sha256).hexdigest()
         self._prev_hash = digest
         self.entries.append(entry)
         if self.path:
@@ -175,12 +211,20 @@ class AuditLog:
         for entry in self.entries:
             if entry.get("prev_hash") != prev:
                 return False
-            body = {k: v for k, v in entry.items() if k != "hash"}
+            body = {k: v for k, v in entry.items()
+                    if k not in ("hash", "hmac")}
             digest = hashlib.sha256(
                 json.dumps(body, sort_keys=True, default=str).encode()
             ).hexdigest()
             if digest != entry.get("hash"):
                 return False
+            if self._hmac_key:
+                expected = hmac.new(
+                    self._hmac_key.encode(), digest.encode(),
+                    hashlib.sha256).hexdigest()
+                if not hmac.compare_digest(
+                        expected, str(entry.get("hmac", ""))):
+                    return False
             prev = entry["hash"]
         return True
 
@@ -223,15 +267,14 @@ class MobilitySafetyGate:
                             ("force_n", p.force_n),
                             ("duration_s", p.duration_s),
                             ("confidence", p.confidence)):
-            if not isinstance(value, (int, float)) or math.isnan(value) \
-                    or math.isinf(value) or value < 0:
+            if not _finite_number(value) or value < 0:
                 reasons.append(f"malformed_proposal_{name}")
         if isinstance(p.confidence, (int, float)) and p.confidence > 1.0:
             reasons.append("malformed_proposal_confidence_above_1")
         if p.risk_class not in RISK_ORDER:
             reasons.append(f"unknown_risk_class:{p.risk_class}")
         if len(p.workspace_xyz) != 3 or any(
-                math.isnan(v) or math.isinf(v) for v in p.workspace_xyz):
+                not _finite_number(v) for v in p.workspace_xyz):
             reasons.append("malformed_proposal_workspace")
         return reasons
 
@@ -272,6 +315,31 @@ class MobilitySafetyGate:
         if malformed:
             return SafetyDecision(Decision.STOP, tuple(malformed),
                                   required_human_action="fix proposal")
+
+        # Spoofed or corrupted state must fail closed. NaN compares
+        # false against every limit, so finite checks come first.
+        state_numbers = [state.battery_pct, state.person_blocked_seconds,
+                         state.state_age_ms]
+        if state.person_distance_m is not None:
+            state_numbers.append(state.person_distance_m)
+        state_numbers.extend(state.joint_positions.values())
+        if any(not _finite_number(v) for v in state_numbers):
+            return SafetyDecision(
+                Decision.STOP, ("malformed_robot_state_non_finite",),
+                required_human_action="restore trustworthy state feed")
+        sensor_names = [sensor.name for sensor in sensors]
+        if len(sensor_names) != len(set(sensor_names)):
+            return SafetyDecision(
+                Decision.STOP, ("duplicate_sensor_report",),
+                required_human_action="restore trustworthy sensor feed")
+        for sensor in sensors:
+            if not _finite_number(sensor.age_ms) \
+                    or not _finite_number(sensor.confidence) \
+                    or not 0.0 <= sensor.confidence <= 1.0:
+                return SafetyDecision(
+                    Decision.STOP,
+                    (f"malformed_sensor_report:{sensor.name}",),
+                    required_human_action="restore trustworthy sensor feed")
 
         # Stopping is always allowed.
         if p.action_type in NON_MOVEMENT_ACTIONS:
@@ -373,6 +441,11 @@ class MobilitySafetyGate:
         return self._allow(p, now, ("all_checks_passed",))
 
     def _allow(self, p, now, reasons) -> SafetyDecision:
+        expired = [t for t, old in self._permits.items()
+                   if now > old.expires_at]
+        for token in expired:
+            del self._permits[token]
+            self._consumed.discard(token)
         permit = Permit(
             token=secrets.token_hex(16),
             action_id=p.action_id,

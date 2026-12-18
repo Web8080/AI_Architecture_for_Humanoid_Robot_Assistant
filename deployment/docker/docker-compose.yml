@@ -14,7 +14,7 @@ services:
       dockerfile: deployment/docker/Dockerfile.orchestrator
     container_name: robot-orchestrator
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       - MONGODB_URI=${MONGODB_URI}
       - REDIS_HOST=redis
@@ -46,7 +46,7 @@ services:
       dockerfile: deployment/docker/Dockerfile.nlp_service
     container_name: robot-nlp-service
     ports:
-      - "8001:8001"
+      - "127.0.0.1:8001:8001"
     environment:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - MONGODB_URI=${MONGODB_URI}
@@ -80,15 +80,20 @@ services:
       dockerfile: deployment/docker/Dockerfile.vision_service
     container_name: robot-vision-service
     ports:
-      - "8002:8002"
+      - "127.0.0.1:8002:8002"
     environment:
       - REDIS_HOST=redis
     volumes:
       - ../../models/vision:/app/models/vision:ro
       - ../../configs:/app/configs:ro
       - ../../logs:/app/logs
-      - /dev:/dev  # Access cameras
-    privileged: true  # Required for camera access
+      # Camera device passthrough must name specific devices, for example:
+      # - /dev/video0:/dev/video0
+    privileged: false
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       - redis
     networks:
@@ -113,7 +118,7 @@ services:
       dockerfile: deployment/docker/Dockerfile.multimodal_service
     container_name: robot-multimodal-service
     ports:
-      - "8003:8003"
+      - "127.0.0.1:8003:8003"
     environment:
       - REDIS_HOST=redis
     volumes:
@@ -144,7 +149,7 @@ services:
       dockerfile: deployment/docker/Dockerfile.planning_service
     container_name: robot-planning-service
     ports:
-      - "8004:8004"
+      - "127.0.0.1:8004:8004"
     environment:
       - REDIS_HOST=redis
     volumes:
@@ -167,7 +172,7 @@ services:
       dockerfile: deployment/docker/Dockerfile.memory_service
     container_name: robot-memory-service
     ports:
-      - "8005:8005"
+      - "127.0.0.1:8005:8005"
     environment:
       - MONGODB_URI=${MONGODB_URI}
       - POSTGRES_HOST=postgres
@@ -195,7 +200,7 @@ services:
       dockerfile: deployment/docker/Dockerfile.safety_service
     container_name: robot-safety-service
     ports:
-      - "8007:8007"
+      - "127.0.0.1:8007:8007"
     environment:
       - REDIS_HOST=redis
       - LOG_LEVEL=DEBUG  # Always verbose for safety
@@ -221,10 +226,10 @@ services:
     image: mongo:7.0
     container_name: robot-mongodb
     ports:
-      - "27017:27017"
+      - "127.0.0.1:27017:27017"
     environment:
       - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER:-admin}
-      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD:-changeme}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_INITDB_ROOT_PASSWORD:?MONGO_INITDB_ROOT_PASSWORD must be set}
     volumes:
       - mongodb-data:/data/db
       - mongodb-config:/data/configdb
@@ -237,10 +242,10 @@ services:
     image: postgres:16
     container_name: robot-postgres
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     environment:
       - POSTGRES_USER=${POSTGRES_USER:-robot}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-changeme}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
       - POSTGRES_DB=robot_semantic
     volumes:
       - postgres-data:/var/lib/postgresql/data
@@ -253,8 +258,8 @@ services:
     image: redis:7-alpine
     container_name: robot-redis
     ports:
-      - "6379:6379"
-    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-changeme}
+      - "127.0.0.1:6379:6379"
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD must be set}
     volumes:
       - redis-data:/data
     networks:
@@ -267,10 +272,10 @@ services:
   
   # Prometheus - Metrics collection
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v2.54.1
     container_name: robot-prometheus
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
@@ -283,12 +288,12 @@ services:
 
   # Grafana - Metrics visualization
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:11.2.0
     container_name: robot-grafana
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
-      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD:?GF_SECURITY_ADMIN_PASSWORD must be set}
     volumes:
       - grafana-data:/var/lib/grafana
       - ./grafana/dashboards:/etc/grafana/provisioning/dashboards:ro

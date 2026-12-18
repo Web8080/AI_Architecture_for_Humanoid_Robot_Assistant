@@ -2,6 +2,9 @@
 # Author: Victor Ibhafidon
 name: CI
 
+permissions:
+  contents: read
+
 on:
   push:
     branches: [main]
@@ -15,8 +18,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Security scan (secrets and dangerous patterns)
+        run: python scripts/security_scan.py
       - name: Install light dependencies
         run: pip install -r requirements-light.txt
+      - name: Dependency audit (light stack)
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements-light.txt
+      - name: Generate SBOM
+        run: python scripts/generate_sbom.py --output sbom.json
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.json
       - name: Author headers on every Python file
         run: python scripts/check_author_headers.py
       - name: Compile all Python files
@@ -32,6 +48,9 @@ jobs:
           tests/test_hal_contracts.py
           tests/test_nlp_intent_model.py
           tests/test_cv_safety_model.py
+          tests/test_security_hardening.py
+          tests/test_nlp_real_model.py
+          tests/test_cv_real_model.py
           -q
       - name: Safety gate demo
         run: python scripts/demo_mobility_safety_gate.py

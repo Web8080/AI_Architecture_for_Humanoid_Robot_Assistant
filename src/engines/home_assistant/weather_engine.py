@@ -91,10 +91,10 @@ class WeatherEngine(BaseEngine):
         self.name = "WeatherEngine"
         
         # API configuration
-        self.api_key = config.get('api_key') if config else os.getenv("WEATHER_API_KEY", "9da4a523b41c453ab6f91434251604")
-        self.backup_api_key = config.get('backup_api_key') if config else os.getenv("OPENWEATHER_API_KEY")
-        self.base_url = "http://api.weatherapi.com/v1"
-        self.backup_url = "http://api.openweathermap.org/data/2.5"
+        self.api_key = config.get('api_key') if config else os.getenv("WEATHER_API_KEY", "")
+        self.backup_api_key = (config.get("backup_api_key") if config else None) or os.getenv("OPENWEATHER_API_KEY", "")
+        self.base_url = "https://api.weatherapi.com/v1"
+        self.backup_url = "https://api.openweathermap.org/data/2.5"
         
         # User preferences
         self.default_location = config.get('default_location', 'London') if config else 'London'

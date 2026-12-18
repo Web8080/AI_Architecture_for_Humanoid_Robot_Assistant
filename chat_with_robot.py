@@ -128,8 +128,9 @@ async def chat_loop(service):
             if response.response_audio_path:
                 try:
                     import os
+import subprocess
                     if sys.platform == 'darwin':  # macOS
-                        os.system(f"afplay {response.response_audio_path} 2>/dev/null &")
+                        subprocess.Popen(["afplay", str(response.response_audio_path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 except:
                     pass  # Audio playback is optional
             

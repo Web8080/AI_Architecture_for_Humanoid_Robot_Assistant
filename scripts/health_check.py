@@ -106,6 +106,14 @@ def check_cv_model():
     return f"classes loaded: {', '.join(model.classes)}"
 
 
+def check_model_integrity():
+    from scripts.verify_model_manifest import verify
+
+    problems = verify()
+    assert not problems, problems
+    return "all model artifacts match MANIFEST.sha256"
+
+
 def check_config():
     path = os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -126,6 +134,7 @@ def main() -> int:
         check("intent_router", check_intent_router),
         check("nlp_model", check_nlp_model),
         check("cv_model", check_cv_model),
+        check("model_integrity", check_model_integrity),
         check("deployment_config", check_config),
     ]
     passed = sum(results)

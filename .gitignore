@@ -99,3 +99,19 @@ docs/_build/
 ../*
 !../warfare_humaniod_robot_assitant/
 
+
+# Secrets and key material (phase 2 security)
+.env.*
+!.env.example
+*.pem
+*.key
+keystore/
+**/enclaves/
+credentials.json
+audio_output/
+test_vector_store/
+*.audit.jsonl
+sbom.json
+
+data/cv_real/
+data/nlp_real/

@@ -91,13 +91,21 @@ class IntentRouter:
     })
 
     def __init__(self, config: Optional[Dict[str, Any]] = None,
-                 safety_gate=None, state_provider=None):
+                 safety_gate=None, state_provider=None,
+                 allow_ungated_movement: bool = False):
         self.config = config if config else {}
-        # Optional Mobility Safety Gate. Default off, so existing
-        # behaviour is unchanged. state_provider() must return
-        # (RobotState, [SensorHealth]) at decision time.
+        # Mobility Safety Gate. Movement intents fail closed without
+        # a gate and state provider. allow_ungated_movement is an
+        # explicit simulation-only override and is logged loudly.
+        # state_provider() must return (RobotState, [SensorHealth]).
         self.safety_gate = safety_gate
         self.state_provider = state_provider
+        self.allow_ungated_movement = allow_ungated_movement
+        if allow_ungated_movement:
+            logger.warning(
+                "allow_ungated_movement=True: simulation only, "
+                "movement intents will not be safety gated")
+        self._rate_buckets: Dict[str, List[float]] = {}
         self.engines = {}
         self.intent_normalization_map = {}
         self.intent_engine_map = {}
@@ -361,8 +369,12 @@ class IntentRouter:
             return "unknown"
         return self.intent_normalization_map.get(intent, intent)
     
-    def route_intent(self, intent: str, entities: Dict[str, Any], 
-                     session_id: str = "default") -> RouterResponse:
+    def route_intent(self, intent: str, entities: Dict[str, Any],
+                     session_id: str = "default",
+                     human_approved: bool = False) -> RouterResponse:
+        # human_approved may only be set by a trusted, authenticated
+        # caller channel. It is never read from entities, so language
+        # model or speech output cannot approve its own action.
         """
         Route intent to appropriate engines and execute
         
@@ -375,7 +387,31 @@ class IntentRouter:
             RouterResponse with execution results
         """
         start_time = time.time()
-        
+
+        # Input validation: malformed input is refused, never raised
+        # into engine execution.
+        if not isinstance(intent, str) or not intent \
+                or len(intent) > 128 \
+                or not isinstance(entities, dict) \
+                or not isinstance(session_id, str) \
+                or len(session_id) > 128:
+            return RouterResponse(
+                intent=str(intent)[:128], normalized_intent="unknown",
+                category=IntentCategory.UNKNOWN, engine_responses=[],
+                total_execution_time=time.time() - start_time,
+                success=False, message="Malformed intent refused")
+        # Rate limit per session, 60 intents per minute.
+        bucket = [t for t in self._rate_buckets.get(session_id, [])
+                  if start_time - t < 60.0]
+        if len(bucket) >= 60:
+            return RouterResponse(
+                intent=intent, normalized_intent="unknown",
+                category=IntentCategory.UNKNOWN, engine_responses=[],
+                total_execution_time=time.time() - start_time,
+                success=False, message="Rate limit exceeded")
+        bucket.append(start_time)
+        self._rate_buckets[session_id] = bucket
+
         # Normalize intent
         normalized_intent = self.normalize_intent(intent)
         category = self.intent_category_map.get(normalized_intent, IntentCategory.UNKNOWN)
@@ -385,12 +421,28 @@ class IntentRouter:
         # Get session context
         context = self.get_session_context(session_id)
         
-        # Safety gate: movement intents need a permit before engines run.
-        if self.safety_gate is not None:
-            if normalized_intent == "emergency_stop":
-                self.safety_gate.latch_stop("emergency_stop_intent")
-            elif normalized_intent in self.MOVEMENT_INTENTS:
-                from src.safety.mobility_gate import ActionProposal
+        # Safety gate: movement intents need a permit before engines
+        # run, and the permit is consumed immediately before
+        # execution so it cannot be replayed or raced.
+        if normalized_intent == "emergency_stop" \
+                and self.safety_gate is not None:
+            self.safety_gate.latch_stop("emergency_stop_intent")
+        elif normalized_intent in self.MOVEMENT_INTENTS:
+            if self.safety_gate is None:
+                if not self.allow_ungated_movement:
+                    return RouterResponse(
+                        intent=intent, normalized_intent=normalized_intent,
+                        category=category, engine_responses=[],
+                        total_execution_time=time.time() - start_time,
+                        success=False,
+                        message="No safety gate attached, movement "
+                                "refused (fail closed)")
+                logger.warning(
+                    "Ungated movement executed under simulation "
+                    "override: %s", normalized_intent)
+            else:
+                from src.safety.mobility_gate import (
+                    ActionProposal, policy_risk_class)
                 if self.state_provider is None:
                     return RouterResponse(
                         intent=intent, normalized_intent=normalized_intent,
@@ -399,19 +451,32 @@ class IntentRouter:
                         success=False,
                         message="Safety gate attached but no state "
                                 "provider, movement refused")
-                state, sensors = self.state_provider()
+                try:
+                    speed = float(entities.get("speed_mps", 0.3))
+                    force = float(entities.get("force_n", 10.0))
+                except (TypeError, ValueError):
+                    return RouterResponse(
+                        intent=intent, normalized_intent=normalized_intent,
+                        category=category, engine_responses=[],
+                        total_execution_time=time.time() - start_time,
+                        success=False,
+                        message="Malformed movement entities refused")
+                # Authority separation: confidence, risk class and
+                # human approval are never taken from entities.
+                # Risk comes from the policy table, approval only
+                # from the trusted caller argument.
                 proposal = ActionProposal(
                     action_id=f"{session_id}-{int(start_time * 1000)}",
                     action_type=normalized_intent,
-                    target=str(entities.get("target", "")),
-                    speed_mps=float(entities.get("speed_mps", 0.3)),
-                    force_n=float(entities.get("force_n", 10.0)),
+                    target=str(entities.get("target", ""))[:256],
+                    speed_mps=speed,
+                    force_n=force,
                     source_engine="intent_router",
-                    confidence=float(entities.get("confidence", 0.95)),
-                    risk_class=str(entities.get("risk_class", "low")),
-                    human_approved=bool(entities.get("human_approved",
-                                                     False)),
+                    confidence=0.9,
+                    risk_class=policy_risk_class(normalized_intent),
+                    human_approved=bool(human_approved),
                 )
+                state, sensors = self.state_provider()
                 decision = self.safety_gate.evaluate(proposal, state,
                                                      sensors)
                 if not decision.allowed:
@@ -422,6 +487,15 @@ class IntentRouter:
                         success=False,
                         message=f"Safety gate {decision.decision.value}: "
                                 f"{', '.join(decision.reasons)}")
+                ok, reason = self.safety_gate.verify_and_consume(
+                    proposal, decision.permit)
+                if not ok:
+                    return RouterResponse(
+                        intent=intent, normalized_intent=normalized_intent,
+                        category=category, engine_responses=[],
+                        total_execution_time=time.time() - start_time,
+                        success=False,
+                        message=f"Safety permit rejected: {reason}")
 
         # Get engines for intent
         engine_names = self.intent_engine_map.get(normalized_intent, [])
