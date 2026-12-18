@@ -1,0 +1,233 @@
+{
+  "dataset": {
+    "type": "synthetic",
+    "description": "Procedurally generated scenes drawn with numpy and OpenCV. No real camera images. Wall and floor background with gradient and noise, path corridor, distractor shapes outside the corridor in every class, and a person, crate obstacle, hazard (flame blob or warning triangle) or empty corridor inside the corridor. Position, scale, colours, lighting, noise and blur randomised with overlapping colour ranges across classes.",
+    "seed": 42,
+    "image_size": 128,
+    "channel_order": "BGR",
+    "classes": [
+      "clear_path",
+      "person_in_path",
+      "obstacle_in_path",
+      "hazard_object"
+    ],
+    "images_per_class": 400,
+    "total_images": 1600
+  },
+  "splits": {
+    "train": {
+      "total": 960,
+      "per_class": {
+        "clear_path": 240,
+        "person_in_path": 240,
+        "obstacle_in_path": 240,
+        "hazard_object": 240
+      }
+    },
+    "validation": {
+      "total": 320,
+      "per_class": {
+        "clear_path": 80,
+        "person_in_path": 80,
+        "obstacle_in_path": 80,
+        "hazard_object": 80
+      }
+    },
+    "test": {
+      "total": 320,
+      "per_class": {
+        "clear_path": 80,
+        "person_in_path": 80,
+        "obstacle_in_path": 80,
+        "hazard_object": 80
+      }
+    }
+  },
+  "split_fractions": {
+    "train": 0.6,
+    "validation": 0.2,
+    "test": 0.2
+  },
+  "model": {
+    "type": "logistic_regression",
+    "features": "HOG plus spatial colour histograms. HOG uses cv2.HOGDescriptor where available, otherwise a numpy implementation with the same geometry (OpenCV 5 removed cv2.HOGDescriptor). Backend recorded in feature_config.",
+    "feature_dimension": 8484,
+    "feature_config": {
+      "image_size": 128,
+      "hist_grid": 4,
+      "hist_bins": 8,
+      "hog_win_size": [
+        128,
+        128
+      ],
+      "hog_block_size": [
+        16,
+        16
+      ],
+      "hog_block_stride": [
+        8,
+        8
+      ],
+      "hog_cell_size": [
+        8,
+        8
+      ],
+      "hog_nbins": 9,
+      "hog_backend": "numpy_fallback",
+      "channel_order": "BGR"
+    },
+    "C": 0.05,
+    "C_candidates_validation_macro_f1": {
+      "0.05": 0.968773421026756,
+      "0.2": 0.9656368580271741,
+      "1.0": 0.9656481722408312,
+      "5.0": 0.9656481722408312
+    },
+    "artifact": "models/vision/safety_scene_classifier.npz"
+  },
+  "validation_metrics": {
+    "accuracy": 0.96875,
+    "macro_f1": 0.968773421026756,
+    "per_class": {
+      "clear_path": {
+        "precision": 0.9294117647058824,
+        "recall": 0.9875,
+        "f1": 0.9575757575757575,
+        "support": 80
+      },
+      "person_in_path": {
+        "precision": 0.961038961038961,
+        "recall": 0.925,
+        "f1": 0.9426751592356688,
+        "support": 80
+      },
+      "obstacle_in_path": {
+        "precision": 1.0,
+        "recall": 0.9875,
+        "f1": 0.9937106918238994,
+        "support": 80
+      },
+      "hazard_object": {
+        "precision": 0.9873417721518988,
+        "recall": 0.975,
+        "f1": 0.9811320754716981,
+        "support": 80
+      }
+    },
+    "confusion_matrix": [
+      [
+        79,
+        1,
+        0,
+        0
+      ],
+      [
+        6,
+        74,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        79,
+        1
+      ],
+      [
+        0,
+        2,
+        0,
+        78
+      ]
+    ],
+    "confusion_matrix_labels": [
+      "clear_path",
+      "person_in_path",
+      "obstacle_in_path",
+      "hazard_object"
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.953125,
+    "macro_f1": 0.9530575934898988,
+    "per_class": {
+      "clear_path": {
+        "precision": 0.9397590361445783,
+        "recall": 0.975,
+        "f1": 0.9570552147239264,
+        "support": 80
+      },
+      "person_in_path": {
+        "precision": 0.95,
+        "recall": 0.95,
+        "f1": 0.95,
+        "support": 80
+      },
+      "obstacle_in_path": {
+        "precision": 0.9625,
+        "recall": 0.9625,
+        "f1": 0.9625,
+        "support": 80
+      },
+      "hazard_object": {
+        "precision": 0.961038961038961,
+        "recall": 0.925,
+        "f1": 0.9426751592356688,
+        "support": 80
+      }
+    },
+    "confusion_matrix": [
+      [
+        78,
+        2,
+        0,
+        0
+      ],
+      [
+        3,
+        76,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        77,
+        2
+      ],
+      [
+        1,
+        2,
+        3,
+        74
+      ]
+    ],
+    "confusion_matrix_labels": [
+      "clear_path",
+      "person_in_path",
+      "obstacle_in_path",
+      "hazard_object"
+    ]
+  },
+  "latency": {
+    "mean_ms_per_image": 2.1601818968719044,
+    "median_ms_per_image": 2.2023984997758816,
+    "p95_ms_per_image": 2.3236618500277473,
+    "fps": 462.92397943343127,
+    "images_measured": 320
+  },
+  "environment": {
+    "platform": "Linux-7.0.0-57-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "opencv": "5.1.0",
+    "scikit_learn": "1.10.0"
+  },
+  "reproduce_command": "../venv/bin/python -m training.cv_safety.train",
+  "limitations": [
+    "Baseline on synthetic data only, metrics are for held-out synthetic scenes from the same generator.",
+    "Not a replacement for YOLO or real perception, no detection, localisation, tracking, distance or depth.",
+    "Must be retrained and validated on real labelled robot camera data before any deployment.",
+    "Real-data path: training/finetune_yolov11.py."
+  ]
+}
