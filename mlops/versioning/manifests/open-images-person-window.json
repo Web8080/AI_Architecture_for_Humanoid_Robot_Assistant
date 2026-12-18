@@ -1,0 +1,19 @@
+{
+  "name": "open-images-person-window",
+  "version": "open-images-person-window-seed42-v1",
+  "kind": "real",
+  "source_url": "https://storage.googleapis.com/openimages/web/index.html",
+  "licence": "Annotations CC BY 4.0, images CC BY 2.0 per official metadata with per-image attribution",
+  "download_script": "training/cv_real/download_dataset.py",
+  "seed": 42,
+  "splits": {
+    "train": 264,
+    "validation": 88,
+    "test": 88,
+    "note": "440 images, stratified 60/20/20, one window per image"
+  },
+  "sha256": null,
+  "local_file": null,
+  "source_manifest": "training/cv_real/dataset_manifest.json",
+  "note": "Per-image SHA256 and attribution live in the source manifest. Images are not committed."
+}

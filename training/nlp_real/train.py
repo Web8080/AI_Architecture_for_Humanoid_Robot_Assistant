@@ -1031,6 +1031,14 @@ def main():
     print(f"Wrote {METRICS_MD_PATH}")
     print(f"Wrote {MODEL_CARD_PATH}")
     print(f"Wrote {PACKAGE_MODEL_CARD_PATH}")
+    try:
+        from mlops.experiments.tracker import log_training_run
+        log_training_run(
+            "nlp_clinc150_real", metrics,
+            "clinc150-official-splits-v1", 42,
+            "models/nlp/clinc150_intent_classifier.npz")
+    except Exception as exc:
+        print(f"WARNING: MLOps logging unavailable: {exc}")
     return 0
 
 

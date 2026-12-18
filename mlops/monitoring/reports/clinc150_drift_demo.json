@@ -1,0 +1,25 @@
+{
+  "timestamp_utc": "2026-12-18T11:09:26+00:00",
+  "reference_size": 1000,
+  "current_size": 1000,
+  "psi": 3.6474071038394023,
+  "drift_level": "major",
+  "ks_statistic": 0.742,
+  "reference_mean_confidence": 0.8179065880947823,
+  "current_mean_confidence": 0.24952761782909375,
+  "mean_confidence_drop": 0.5683789702656886,
+  "alerts": [
+    "confidence drift major: PSI 3.6474",
+    "mean confidence drop 0.5684 above 0.1"
+  ],
+  "latency": {
+    "reference_p95_ms": 0.04851704993598104,
+    "current_p95_ms": 0.045019550134384176,
+    "current_mean_ms": 0.03475389499726589,
+    "budget_ms": 10.0
+  },
+  "status": "alert",
+  "reference": "CLINC150 in-scope held-out test, first 1000 utterances, real data",
+  "current": "CLINC150 out-of-scope held-out test, 1000 utterances, real data, shifted distribution by design",
+  "note": "Drift demo on real held-out data. The out-of-scope window is a genuine distribution shift, so an alert is the correct monitoring outcome."
+}

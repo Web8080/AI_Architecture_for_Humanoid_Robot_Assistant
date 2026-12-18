@@ -1,0 +1,198 @@
+"""
+Title: MLOps Bootstrap From Existing Evidence
+Author: Victor Ibhafidon
+
+Builds the initial registry and dataset manifests from evidence
+already in the repo: evaluation result JSON files, model artifact
+checksums and dataset manifests from phases 1 and 2. Nothing is
+invented. Gate status per model is computed by the registry gate
+rules, so the CLINC150 out-of-scope failure is recorded as a
+blocked production promotion, not hidden.
+"""
+
+from mlops.common import (MANIFESTS_DIR, REPO_ROOT, flatten_metrics,
+                          read_json, sha256_file, utc_now, write_json)
+from mlops.experiments.tracker import backfill
+from mlops.registry.registry import evaluate_gates
+
+MODELS = [
+    {
+        "name": "cv_safety_synthetic",
+        "description": "Synthetic safety scene classifier baseline",
+        "version": "1.0.0",
+        "stage": "staging",
+        "artifact_path": "models/vision/safety_scene_classifier.npz",
+        "model_card": "models/vision/safety_scene_classifier_model_card.md",
+        "dataset": "synthetic-scenes-seed42-v1",
+        "metrics_file": "evaluation/results/cv_safety_metrics.json",
+        "note": "Synthetic data only. Staging, never production "
+                "perception.",
+    },
+    {
+        "name": "nlp_intent_synthetic",
+        "description": "Synthetic robot intent classifier baseline",
+        "version": "1.0.0",
+        "stage": "staging",
+        "artifact_path": "models/nlp/intent_classifier.npz",
+        "model_card": "models/nlp/intent_classifier_model_card.md",
+        "dataset": "synthetic-intents-seed42-v1",
+        "metrics_file": "evaluation/results/nlp_intent_metrics.json",
+        "note": "Synthetic template data only. Staging.",
+    },
+    {
+        "name": "cv_person_real",
+        "description": "Real Open Images person-window classifier",
+        "version": "1.0.0",
+        "stage": "candidate",
+        "artifact_path":
+            "models/vision/person_window_real_classifier.npz",
+        "model_card":
+            "models/vision/person_window_real_classifier_model_card.md",
+        "dataset": "open-images-person-window-seed42-v1",
+        "metrics_file": "evaluation/results/cv_real_metrics.json",
+        "note": "All acceptance gates pass. False alarm rate 0.3636 "
+                "is too high to gate movement alone, so promotion "
+                "needs a human decision recorded in history.",
+    },
+    {
+        "name": "nlp_clinc150_real",
+        "description": "Real CLINC150 intent classifier with "
+                       "out-of-scope rejection",
+        "version": "1.0.0",
+        "stage": "candidate",
+        "artifact_path": "models/nlp/clinc150_intent_classifier.npz",
+        "model_card": "models/nlp/clinc150_intent_classifier_model_card.md",
+        "dataset": "clinc150-official-splits-v1",
+        "metrics_file": "evaluation/results/nlp_real_metrics.json",
+        "note": "Out-of-scope recall 0.4950 failed the 0.50 gate. "
+                "Production promotion is blocked by gate rules "
+                "until fresh held-out evaluation passes.",
+    },
+]
+
+DATASETS = [
+    {
+        "name": "open-images-person-window",
+        "version": "open-images-person-window-seed42-v1",
+        "kind": "real",
+        "source_url":
+            "https://storage.googleapis.com/openimages/web/index.html",
+        "licence": "Annotations CC BY 4.0, images CC BY 2.0 per "
+                   "official metadata with per-image attribution",
+        "download_script": "training/cv_real/download_dataset.py",
+        "seed": 42,
+        "splits": {"train": 264, "validation": 88, "test": 88,
+                   "note": "440 images, stratified 60/20/20, one "
+                           "window per image"},
+        "sha256": None,
+        "local_file": None,
+        "source_manifest": "training/cv_real/dataset_manifest.json",
+        "note": "Per-image SHA256 and attribution live in the "
+                "source manifest. Images are not committed.",
+    },
+    {
+        "name": "clinc150",
+        "version": "clinc150-official-splits-v1",
+        "kind": "real",
+        "source_url": "https://github.com/clinc/oos-eval",
+        "licence": "CC BY 3.0, Larson et al. 2019",
+        "download_script": "training/nlp_real/download.py",
+        "seed": 42,
+        "splits": {"train": 15000, "val": 3000, "test": 4500,
+                   "oos_train": 100, "oos_val": 100,
+                   "oos_test": 1000},
+        "sha256":
+            "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+        "local_file": "data/raw/nlp_real/data_full.json",
+        "source_manifest": "training/nlp_real/dataset_manifest.json",
+        "note": "Dataset file is gitignored, checksum pinned.",
+    },
+    {
+        "name": "synthetic-scenes",
+        "version": "synthetic-scenes-seed42-v1",
+        "kind": "synthetic",
+        "source_url": "generated in repo, training/cv_safety/dataset.py",
+        "licence": "Generated by this project, MIT with the repo",
+        "download_script": "generated:training/cv_safety/train.py",
+        "seed": 42,
+        "splits": {"train": 960, "validation": 320, "test": 320,
+                   "note": "1600 scenes, 400 per class, 60/20/20"},
+        "sha256": None,
+        "local_file": None,
+        "note": "Deterministic generator, seed is the version key.",
+    },
+    {
+        "name": "synthetic-intents",
+        "version": "synthetic-intents-seed42-v1",
+        "kind": "synthetic",
+        "source_url":
+            "generated in repo, training/nlp_intent/dataset.py",
+        "licence": "Generated by this project, MIT with the repo",
+        "download_script": "generated:training/nlp_intent/train.py",
+        "seed": 42,
+        "splits": {"train": 1806, "validation": 387, "test": 387,
+                   "note": "2580 examples, 43 intents, 70/15/15"},
+        "sha256": None,
+        "local_file": None,
+        "note": "Template data derived from router aliases. "
+                "Deterministic, seed is the version key.",
+    },
+]
+
+
+def build_registry():
+    """Build the registry dict from committed evidence."""
+    models = []
+    for spec in MODELS:
+        metrics = flatten_metrics(
+            read_json(REPO_ROOT / spec["metrics_file"]))
+        artifact = REPO_ROOT / spec["artifact_path"]
+        entry = {
+            "version": spec["version"],
+            "stage": spec["stage"],
+            "artifact_path": spec["artifact_path"],
+            "artifact_sha256": sha256_file(artifact),
+            "artifact_bytes": artifact.stat().st_size,
+            "model_card": spec["model_card"],
+            "dataset": spec["dataset"],
+            "metrics_file": spec["metrics_file"],
+            "metrics": metrics,
+            "registered_utc": utc_now(),
+            "note": spec["note"],
+            "promotion_history": [],
+        }
+        gates = evaluate_gates(spec["name"], entry, tests_passed=True)
+        entry["gate_results"] = gates
+        entry["gate_status"] = "pass" if all(
+            g["passed"] for g in gates) else "blocked"
+        models.append({
+            "name": spec["name"],
+            "description": spec["description"],
+            "production_version": None,
+            "versions": [entry],
+        })
+    return {
+        "registry_version": 1,
+        "author": "Victor Ibhafidon",
+        "updated_utc": utc_now(),
+        "stage_definitions": {
+            "candidate": "trained and evaluated, not promoted",
+            "staging": "baseline or synthetic, simulation use",
+            "production": "passed every promotion gate",
+            "archived": "superseded or rolled back",
+        },
+        "models": models,
+    }
+
+
+def bootstrap():
+    """Backfill runs, write registry and dataset manifests."""
+    created = backfill()
+    registry = build_registry()
+    write_json(REPO_ROOT / "mlops" / "registry" / "registry.json",
+               registry)
+    for dataset in DATASETS:
+        write_json(MANIFESTS_DIR / f"{dataset['name']}.json", dataset)
+    return {"backfilled_runs": [r["run_name"] for r in created],
+            "models": [m["name"] for m in registry["models"]],
+            "datasets": [d["name"] for d in DATASETS]}

@@ -847,6 +847,15 @@ def main() -> None:
     print(f"Saved artifact: {MODEL_PATH}")
     print(f"Saved metrics: {METRICS_JSON_PATH} and {METRICS_MD_PATH}")
     print(f"Saved model card: {MODEL_CARD_PATH}")
+    try:
+        from mlops.experiments.tracker import log_training_run
+        log_training_run(
+            "cv_person_real", report,
+            "open-images-person-window-seed42-v1", args.seed,
+            "models/vision/person_window_real_classifier.npz",
+            params={"chosen_threshold": threshold})
+    except Exception as exc:
+        print(f"WARNING: MLOps logging unavailable: {exc}")
 
 
 if __name__ == "__main__":

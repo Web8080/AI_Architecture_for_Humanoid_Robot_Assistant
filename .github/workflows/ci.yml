@@ -36,7 +36,7 @@ jobs:
       - name: Author headers on every Python file
         run: python scripts/check_author_headers.py
       - name: Compile all Python files
-        run: python -m compileall -q src training scripts tests
+        run: python -m compileall -q src training scripts tests mlops
       - name: Light test suite
         run: >
           python -m pytest
@@ -51,7 +51,13 @@ jobs:
           tests/test_security_hardening.py
           tests/test_nlp_real_model.py
           tests/test_cv_real_model.py
+          tests/test_mlops.py
           -q
+      - name: MLOps pipeline smoke and monitoring check
+        run: |
+          python -m mlops.cli pipeline smoke
+          python -m mlops.cli monitor check
+          python -m mlops.cli data verify
       - name: Safety gate demo
         run: python scripts/demo_mobility_safety_gate.py
       - name: Health check

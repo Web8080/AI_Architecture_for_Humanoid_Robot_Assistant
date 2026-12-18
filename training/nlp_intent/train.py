@@ -531,6 +531,14 @@ def main():
     print(f"Wrote {METRICS_JSON_PATH}")
     print(f"Wrote {METRICS_MD_PATH}")
     print(f"Wrote {MODEL_CARD_PATH}")
+    try:
+        from mlops.experiments.tracker import log_training_run
+        log_training_run(
+            "nlp_intent_synthetic", metrics,
+            "synthetic-intents-seed42-v1", 42,
+            "models/nlp/intent_classifier.npz")
+    except Exception as exc:
+        print(f"WARNING: MLOps logging unavailable: {exc}")
     return 0
 
 

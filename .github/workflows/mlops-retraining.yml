@@ -1,0 +1,50 @@
+# MLOps retraining checks: manual dispatch only.
+# Author: Victor Ibhafidon
+# Full retraining needs dataset downloads (Open Images subset is
+# about 196 MB) and a human promotion decision, so this workflow
+# runs the smoke pipeline and registry gate checks on demand
+# rather than on a schedule. Scheduled retraining is documented
+# as future work in the README MLOps section.
+name: MLOps retraining checks
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Model to dry-run, or smoke"
+        required: true
+        default: "smoke"
+        type: choice
+        options:
+          - smoke
+          - cv_safety_synthetic
+          - nlp_intent_synthetic
+          - cv_person_real
+          - nlp_clinc150_real
+
+jobs:
+  mlops-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install light dependencies
+        run: pip install -r requirements-light.txt
+      - name: Dataset manifests verify
+        run: python -m mlops.cli data verify
+      - name: Registry gate status
+        run: python -m mlops.cli registry list
+      - name: Monitoring smoke check
+        run: python -m mlops.cli monitor check
+      - name: Pipeline smoke or dry run
+        run: |
+          if [ "${{ inputs.model }}" = "smoke" ]; then
+            python -m mlops.cli pipeline smoke
+          else
+            python -m mlops.cli pipeline "${{ inputs.model }}" --dry-run
+          fi

@@ -1,0 +1,21 @@
+{
+  "name": "clinc150",
+  "version": "clinc150-official-splits-v1",
+  "kind": "real",
+  "source_url": "https://github.com/clinc/oos-eval",
+  "licence": "CC BY 3.0, Larson et al. 2019",
+  "download_script": "training/nlp_real/download.py",
+  "seed": 42,
+  "splits": {
+    "train": 15000,
+    "val": 3000,
+    "test": 4500,
+    "oos_train": 100,
+    "oos_val": 100,
+    "oos_test": 1000
+  },
+  "sha256": "36923c3705a59e08fe9c3883d8bc2dd966ef93e22cb78ac41171782a698d56e0",
+  "local_file": "data/raw/nlp_real/data_full.json",
+  "source_manifest": "training/nlp_real/dataset_manifest.json",
+  "note": "Dataset file is gitignored, checksum pinned."
+}

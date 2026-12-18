@@ -518,6 +518,15 @@ def train(images_per_class: int, seed: int) -> Dict[str, object]:
     print(f"Wrote {METRICS_JSON_PATH}")
     print(f"Wrote {METRICS_MD_PATH}")
     print(f"Wrote {MODEL_CARD_PATH}")
+    try:
+        from mlops.experiments.tracker import log_training_run
+        log_training_run(
+            "cv_safety_synthetic", metrics,
+            "synthetic-scenes-seed42-v1", seed,
+            "models/vision/safety_scene_classifier.npz",
+            params={"images_per_class": images_per_class})
+    except Exception as exc:
+        print(f"WARNING: MLOps logging unavailable: {exc}")
     return metrics
 
 
